@@ -2,7 +2,7 @@
 
 - **Group**: Group 50
 - **Members**: Xiao Shuyu (`3036806591`), Luo Kai (`3036838726`), Yan Wenda (`3036793744`), Zhu Lianjie (`3036838269`)
-- **Submitted Version**: `LoRE v1.0 (base commit 47997fc815d5307c9c2fcfcd241128190909787a + agentdesign bug fixes & eval suite)`
+- **Submitted Version**: `LoRE v1.0`
 
 LoRE supports bidirectional English–Simplified Chinese localization across game dialogue, quest descriptions, item names, and UI strings. The system integrates a quote-anchored source entity-relation graph, a five-view versioned memory store, an SFT+DPO evidence selector, and an autonomous review-and-repair workflow (LangGraph + Pi Agent Core read-only tool lookup + bounded self-repair + safe `needs_human` escalation) into a runnable Web workbench, interactive CLI, and batch evaluation suite.
 
