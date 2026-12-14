@@ -299,18 +299,27 @@ class MemoryStore:
                                (ref.record_id, ref.version)).fetchone() is not None
 
     def _invalidate(self, ref: MemoryRef, reason: str) -> None:
-        self.db.execute("INSERT OR IGNORE INTO invalidations VALUES (?, ?, ?)",
-                        (ref.record_id, ref.version, reason))
+        self._invalidate_many((ref,), reason)
+
+    def _invalidate_many(self, refs, reason: str) -> None:
+        pending = list(dict.fromkeys(refs))
+        if not pending:
+            return
+        self.db.executemany("INSERT OR IGNORE INTO invalidations VALUES (?, ?, ?)",
+                            ((ref.record_id, ref.version, reason) for ref in pending))
         # Small-project baseline. M6 can replace this scan with an indexed reverse graph.
-        pending = [ref]
-        records = [_record(row[0]) for row in self.db.execute("SELECT payload FROM records")]
+        dependents = {}
+        for row in self.db.execute("SELECT payload FROM records"):
+            record = _record(row[0])
+            for dependency in record.dependencies:
+                dependents.setdefault(dependency, []).append(record.ref)
         while pending:
             parent = pending.pop()
-            for record in records:
-                if parent in record.dependencies and self.is_valid(record.ref):
+            for child in dependents.get(parent, ()):
+                if self.is_valid(child):
                     self.db.execute("INSERT INTO invalidations VALUES (?, ?, ?)",
-                                    (record.record_id, record.version, f"Dependency {parent}: {reason}"))
-                    pending.append(record.ref)
+                                    (child.record_id, child.version, f"Dependency {parent}: {reason}"))
+                    pending.append(child)
 
     def invalidate(self, ref: MemoryRef, reason: str) -> None:
         self.get(ref)

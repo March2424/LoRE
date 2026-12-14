@@ -74,8 +74,43 @@ class TaskApiTests(unittest.TestCase):
                                      (f"text:{run_id.hex}", source_lang, target_lang))
                     calls = repo.audit(run_id.hex, "model_call", item_id, lane=f"0:{item_id}")
                     for call in (call for call in calls if call["role"] in {"translator", "repairer", "reviewer"}):
-                        prompt = json.loads(call["input"].split("Resource payload:\n", 1)[1])
+                        if call["role"] == "reviewer":
+                            prompt = json.loads(call["input"].split("Resource payload:\n", 1)[1])
+                        else:
+                            reference, current_source = call["input"].split("\n--- BEGIN CURRENT SOURCE ---\n", 1)
+                            context = reference.split("(do not translate):\n", 1)[1].split("\n\n", 1)[0]
+                            prompt = json.loads(context)
+                            self.assertNotIn("source", prompt)
+                            self.assertEqual(current_source.rsplit("\n--- END CURRENT SOURCE ---\n", 1)[0], source)
                         self.assertEqual((prompt["source_lang"], prompt["target_lang"]), (source_lang, target_lang))
+
+    def test_echoed_context_cannot_pass_review_as_a_translation(self):
+        with tempfile.TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp), offline=True, projects_only=True)) as client:
+            app = client.app.state.workbench
+            run_id = UUID(int=3)
+            item_id = f"text-{run_id.hex}"
+            verdict = {"verdict": "pass", "reason": "controlled fixture"}
+            echoed = json.dumps({"source_lang": "en", "target_lang": "zh", "current_resource": {},
+                                 "selected_evidence": ["Menu reference"]})
+            app.fixture[item_id] = {"selector": '{"selected_ids":[],"rationale":"fixture"}',
+                                    "translator": echoed, "repairer": echoed, "reviewer": [verdict, verdict]}
+            with patch("workbench.jobs.uuid4", return_value=run_id):
+                response = self.post(client, "/jobs", "echo", {"source_text": "Start", "target_lang": "zh"})
+            self.assertEqual(response.status_code, 202, response.text)
+            job = self.wait(client, run_id.hex, "awaiting_review")
+            item, = job["items"]
+            self.assertEqual(item["status"], "needs_human")
+            self.assertIn("Translation echoes the input context", item["reason"])
+            self.assertEqual(job["counts"]["passed"], 0)
+            with closing(app.open()) as repo:
+                repair, = [call for call in repo.audit(run_id.hex, "model_call", item_id)
+                           if call["role"] == "repairer"]
+                context = repair["input"].split("Revision context (do not translate):\n", 1)[1].split("\n\n", 1)[0]
+                self.assertIsNone(json.loads(context)["draft"])
+            approval = self.post(client, f"/jobs/{run_id.hex}/items/0/{item_id}/approve", "approve-echo", {
+                "expected_version": item["expected_version"], "expected_draft_hash": item["draft_hash"], "target": echoed,
+            })
+            self.assertEqual(approval.status_code, 422, approval.text)
 
     def test_reviewed_tm_from_the_same_job_is_rechecked_and_saved_as_a_dependency(self):
         first = "naev_b4f6f496fb782035fac1"

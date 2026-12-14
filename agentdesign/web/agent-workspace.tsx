@@ -1,19 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  type AskResponse, type InspectData, type Job, type JobPage, type Project,
+  type AskResponse, type Evidence, type InspectData, type Item, type Job, type JobPage, type Project,
   type Resource, type ResourceCounts, type Selection, type TranslationStatus,
   intentLabel, json, langLabel, locationText, params, post, reasonText, stored, terminal, useQuery,
 } from "./api";
 import { type Locale, useI18n } from "./i18n";
 import { Button, Empty, ErrorNote, Field, Modal, Pager, Status, label, tone, useAction } from "./ui";
 import { type FileProgress, type Import, ImportDialog, type Upload } from "./resources";
-import { Clarify, FeedbackDialog, PoDelivery, TranslationChecks, itemStatus, reviewLabel, toolLabel } from "./jobs";
+import { Clarify, ExplanationResult, FeedbackDialog, PoDelivery, TranslationChecks, itemStatus, reviewLabel, toolLabel } from "./jobs";
+import { TranslationDeletion, TranslationDeletionNotice, type DeletedTranslations } from "./translation-deletion";
+import { TranslationReview } from "./translation-review";
 
 type ChatEntry =
   | { id: string; role: "user"; text: string; meta?: string }
   | { id: string; role: "ask"; occurrenceId: string; source: string; data: AskResponse }
   | { id: string; role: "job"; jobId: string }
   | { id: string; role: "error"; text: string };
+
+function jobResource(item: Item): Resource {
+  const status = item.version_conflict ? "conflict" : item.status;
+  const translationStatus = item.next_actions.includes("review_item") || ["needs_human", "conflict", "locked", "failed"].includes(status) ? "awaiting_review"
+    : item.target && ["committed", "no_change", "passed", "reviewed", "unchanged"].includes(status) ? "translated" : "untranslated";
+  return { occurrence_id: item.occurrence_id, label: item.source, file: item.file, location: item.location,
+    metadata: item.metadata, source_version: item.source_version, target: item.target, target_version: item.version ?? 0,
+    locked: item.locked, translation_status: translationStatus };
+}
 
 const memoryKindLabel = (kind: string, locale: Locale) => ({
   term: locale === "zh" ? "术语" : "Term",
@@ -37,9 +48,12 @@ const metaLabel = (k: string, locale: Locale) => ({
   requirements: locale === "zh" ? "翻译要求" : "Requirements",
 }[k] ?? k);
 
+const asksWhyTranslation = (text: string) => /^(?:为什么|为何).*(?:翻译|译)|^why\b.*(?:translat|phras|word)/i.test(text.trim());
+
 function looksLikeQuestion(text: string, hasFocus: boolean, multiSelected: boolean) {
   if (!hasFocus || multiSelected) return false;
   const trimmed = text.trim();
+  if (asksWhyTranslation(trimmed)) return true;
   if (/^(把|请把|将|帮我|批量)?.*(翻译|重译|导出|审校|检查并导出|改成|更新术语)/.test(trimmed)) return false;
   if (/^(translate|retranslate|export|review|validate|update\s+term)\b/i.test(trimmed)) return false;
   return /[?？]|为什么|为何|怎么|依据|记忆|图谱|候选|查证|review|审校|理由|解释|哪条|哪些|why|how|which|what|evidence|memory|graph|explain/i.test(trimmed);
@@ -57,7 +71,7 @@ function JobBubbleCard({
   const query = useQuery<Job>(`/jobs/${jobId}`, refresh);
   const job = query.data;
   const action = useAction(changed);
-  const [dialog, setDialog] = useState<"resume" | "retry" | "po">();
+  const [dialog, setDialog] = useState<"resume" | "retry" | "po" | "partial">();
   const [unknown, setUnknown] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
 
@@ -77,7 +91,7 @@ function JobBubbleCard({
       <span className="mono">J-{job.job_id.slice(0, 6)}</span>
       <Status value={job.status} pill />
       {job.source_lang && job.target_lang && <span className="hint">{langLabel(job.source_lang, locale)} → {langLabel(job.target_lang, locale)}</span>}
-      <span className="mono hint">{job.budget.reserved_or_spent}/{job.budget.limit_calls} {t("calls", "调用")}</span>
+      <span className="mono hint">{job.budget.reserved_or_spent}/{job.budget.limit_calls ?? t("unlimited", "不限")} {t("calls", "调用")}</span>
       <span className="sp" />
       {!!job.items.length && <Button small ghost onClick={() => onSyncJob(job.job_id)}>{t(`Track (${job.items.length})`, `在右侧追踪 (${job.items.length})`)}</Button>}
       <Button small ghost onClick={() => onOpenFullJob(job.job_id)}>{t("Full Job", "打开完整任务页")}</Button>
@@ -124,21 +138,7 @@ function JobBubbleCard({
       </div>
     </div>}
 
-    {explainResults.map((res, idx) => <div className="panel" key={`exp-${idx}`}>
-      <h4>{t("Explanation Results", "依据解释结果")}</h4>
-      {((res.records as Array<{ occurrence_id: string; version: number; target: string; reviews?: Array<{ verdict: string; reason: string }>; actual_context?: { items?: Array<{ category: string; text: string }> } }>) ?? []).map(rec => (
-        <div key={rec.occurrence_id} className="block stack">
-          <div className="row-set">
-            <span className="mono hint">{rec.occurrence_id.slice(0, 18)} · v{rec.version}</span>
-            <span className="sp" />
-            <Button small ghost onClick={() => onInspectItem(rec.occurrence_id, job.job_id)}>{t("Inspect", "右侧看详情")}</Button>
-          </div>
-          <div className="target text-block">{rec.target}</div>
-          {!!rec.actual_context?.items?.length && <div className="hint">{t(`Used ${rec.actual_context.items.length} evidence items`, `实际输入证据 ${rec.actual_context.items.length} 条`)}</div>}
-          {!!rec.reviews?.length && <div className="hint">{t("Reviews:", "审校：")} {rec.reviews.map(r => `${reviewLabel(r.verdict, locale)} (${r.reason})`).join("; ")}</div>}
-        </div>
-      ))}
-    </div>)}
+    {explainResults.map((res, idx) => <ExplanationResult key={`exp-${idx}`} result={res} />)}
 
     {updateResults.map((res, idx) => <div className="panel" key={`upd-${idx}`}>
       <h4>{t("Glossary Update Preview", "术语变更影响预演")}</h4>
@@ -159,12 +159,22 @@ function JobBubbleCard({
       {can("pause") && <Button small ghost disabled={action.busy} onClick={() => void action.run(() => change("pause"))}>{t("Pause", "暂停")}</Button>}
       {can("resume") && <Button small primary onClick={() => setDialog("resume")}>{t("Resume", "补充要求并继续")}</Button>}
       {can("retry") && <Button small onClick={() => { setUnknown(false); setConfirmed(false); setDialog("retry"); }}>{t("Retry", "重试")}</Button>}
-      {can("accept_partial") && <Button small onClick={() => void action.run(() => change("accept-partial"))}>{t("Accept Partial", "接受已完成部分")}</Button>}
+      {can("accept_partial") && <Button small onClick={() => setDialog("partial")}>{t(`Deliver ${job.counts.passed} Passed Items`, `交付已通过的 ${job.counts.passed} 条`)}</Button>}
       {can("cancel") && <Button small ghost onClick={() => void action.run(() => change("cancel"))}>{t("Cancel", "取消")}</Button>}
       {job.artifacts.some(a => a.type === "po_preview") && <Button small primary onClick={() => setDialog("po")}>{t("PO Export Check", "PO 导出预检")}</Button>}
       {exportArtifact && <a className="btn btn--sm" href={exportArtifact.url}>{t("Download JSON", "下载译文 JSON")}</a>}
       {reportArtifact && terminal.has(job.status) && <a className="btn btn--sm btn--ghost" href={reportArtifact.url}>{t("Job Report", "任务报告")}</a>}
     </div>
+
+    {dialog === "partial" && <Modal title={t("Deliver Passed Items", "交付已通过条目")} close={() => setDialog(undefined)}>
+      <ErrorNote error={action.error} />
+      <p>{t(`Deliver ${job.counts.passed} passed items and exclude the remaining ${job.counts.items - job.counts.passed} items from this job.`,
+        `本次交付 ${job.counts.passed} 条已通过译文，其余 ${job.counts.items - job.counts.passed} 条将从本任务中排除。`)}</p>
+      <div className="dialog__foot"><Button ghost onClick={() => setDialog(undefined)}>{t("Back", "返回")}</Button>
+        <Button primary disabled={action.busy} onClick={() => void action.run(async () => {
+          await change("accept-partial"); setDialog(undefined);
+        })}>{t("Confirm Delivery", "确认交付")}</Button></div>
+    </Modal>}
 
     {dialog === "resume" && <Modal title={t("Add Requirements & Resume", "补充后续要求并继续")} close={() => setDialog(undefined)}>
       <ErrorNote error={action.error} />
@@ -198,15 +208,17 @@ function JobBubbleCard({
 }
 
 function OccurrenceInspector({
-  scope, project, occurrenceId, refresh, changed, onBack, onAskFocused, onOpenJob, onOpenGraphNode,
+  scope, project, occurrenceId, taskItem, refresh, changed, onBack, onAskFocused, onOpenJob, onOpenGraphNode,
 }: {
   scope: string; project?: Project; occurrenceId: string; refresh: number; changed: () => void;
+  taskItem?: NonNullable<InspectData["active_item"]>;
   onBack: () => void; onAskFocused: (presetQuestion?: string) => void;
   onOpenJob: (jobId: string) => void; onOpenGraphNode: () => void;
 }) {
   const { locale, t } = useI18n();
   const [tab, setTab] = useState<"overview" | "memory" | "graph" | "review">("overview");
   const inspectQuery = useQuery<InspectData>(`/occurrences/${scope}/${encodeURIComponent(occurrenceId)}/inspect`, refresh);
+  const taskEvidence = useQuery<Evidence>(taskItem?.evidence_url ?? null, refresh);
   const data = inspectQuery.data;
   const action = useAction(changed);
   const [draftText, setDraftText] = useState<string>();
@@ -216,18 +228,25 @@ function OccurrenceInspector({
   useEffect(() => {
     setDraftText(undefined);
     setEditReason("");
-  }, [occurrenceId, data?.active_item?.draft_hash]);
+  }, [occurrenceId, taskItem?.job_id, (taskItem ?? data?.active_item)?.draft_hash]);
 
-  if (inspectQuery.error) return <div className="stack">
+  if (inspectQuery.error && !taskItem) return <div className="stack">
     <div className="row-set"><Button small ghost onClick={onBack}>{t("← Back to List", "← 返回文本列表")}</Button></div>
     <ErrorNote error={inspectQuery.error} />
   </div>;
-  if (!data) return <div className="stack">
+  if (!data && !taskItem) return <div className="stack">
     <div className="row-set"><Button small ghost onClick={onBack}>{t("← Back to List", "← 返回文本列表")}</Button></div>
     <Empty title={t("Loading entry provenance & details…", "正在读取条目完整溯源细节…")} />
   </div>;
 
-  const { resource, translation, active_item: activeItem, evidence, graph, memory } = data;
+  const resource = taskItem ? jobResource(taskItem) : data!.resource;
+  const activeItem = taskItem ?? data?.active_item;
+  const evidence = taskItem ? taskEvidence.data : data?.evidence;
+  const graph = data?.graph ?? { snapshot_id: null, nodes: [], edges: [] };
+  const memory = data?.memory ?? [];
+  const projectNotes = data?.project_notes ?? [];
+  const translation = taskItem ? { target: taskItem.target, head_version: taskItem.head_version,
+    locked: taskItem.locked, versions: data?.translation.versions ?? [] } : data!.translation;
   const canEdit = !!activeItem?.next_actions.includes("review_item");
   const editorValue = draftText ?? activeItem?.target ?? translation.target ?? "";
   const latestSelection = evidence?.selection?.at(-1);
@@ -257,7 +276,7 @@ function OccurrenceInspector({
       <Button small ghost onClick={onBack}>{t("← Back", "← 返回列表")}</Button>
       <Status value={resource.translation_status ?? "untranslated"} pill />
       {translation.locked && <Status value="locked" pill />}
-      <span className="mono hint">v{translation.head_version} · {t("Src", "源")} v{resource.source_version}</span>
+      <span className="mono hint">v{taskItem ? resource.target_version : translation.head_version} · {t("Src", "源")} v{resource.source_version}</span>
       <span className="sp" />
       <Button small primary onClick={() => onAskFocused()}>{t("Ask in Chat", "在左侧提问此条")}</Button>
     </div>
@@ -274,7 +293,7 @@ function OccurrenceInspector({
       ))}
     </div>
 
-    <ErrorNote error={action.error} />
+    <ErrorNote error={action.error || taskEvidence.error} />
 
     {tab === "overview" && <div className="stack">
       <div className="field">
@@ -293,7 +312,8 @@ function OccurrenceInspector({
 
       <div className="field">
         <div className="row-set">
-          <span className="label">{canEdit ? t("Draft for Review (editable)", "待复核草稿（可直接编辑并批准）") : t("Current Translation", "当前译文")}</span>
+          <span className="label">{canEdit ? t("Draft for Review (editable)", "待复核草稿（可直接编辑并批准）")
+            : taskItem ? t("Task Translation", "本任务译文") : t("Current Translation", "当前译文")}</span>
           <span className="sp" />
           {activeItem && <Button small ghost onClick={() => onOpenJob(activeItem.job_id)}>{t(`Job J-${activeItem.job_id.slice(0, 6)}`, `查看来源任务 J-${activeItem.job_id.slice(0, 6)}`)}</Button>}
         </div>
@@ -344,9 +364,9 @@ function OccurrenceInspector({
     </div>}
 
     {tab === "memory" && <div className="stack">
-      {!!data.project_notes?.length && <div className="panel">
-        <h4>{t(`Project Lore / System Prompt (${data.project_notes.length})`, `全局背景 / System Prompt 记忆（${data.project_notes.length}）`)}</h4>
-        {data.project_notes.map(n => <div className="block stack" key={n.note_id}>
+      {!!projectNotes.length && <div className="panel">
+        <h4>{t(`Project Lore / System Prompt (${projectNotes.length})`, `全局背景 / System Prompt 记忆（${projectNotes.length}）`)}</h4>
+        {projectNotes.map(n => <div className="block stack" key={n.note_id}>
           <div className="row-set"><b>{n.title}</b><span className="pill pill--plain">{n.category}</span></div>
           <div className="text-block">{n.content}</div>
         </div>)}
@@ -522,6 +542,7 @@ export function AgentWorkspace({
   const [inputMode, setInputMode] = useState<"auto" | "ask" | "job">("auto");
   const [requirements, setRequirements] = useState("");
   const [budget, setBudget] = useState("");
+  const [review, setReview] = useState<{ ids: string[]; job?: Job }>();
   const [showOpts, setShowOpts] = useState(false);
 
   const [statusFilter, setStatusFilter] = useState<"all" | TranslationStatus>("all");
@@ -530,11 +551,14 @@ export function AgentWorkspace({
   const [offset, setOffset] = useState(0);
   const [focusedId, setFocusedId] = useState<string>("");
   const [importOpen, setImportOpen] = useState(false);
+  const [deleteIds, setDeleteIds] = useState<string[]>();
+  const [deletion, setDeletion] = useState<DeletedTranslations>();
   const [linkedJobId, setLinkedJobId] = useState<string>(() => {
     const last = [...stored<ChatEntry[]>(storageKey, [])].reverse().find(m => m.role === "job");
     return last?.role === "job" ? last.jobId : "";
   });
   const [onlyLinkedJob, setOnlyLinkedJob] = useState(false);
+  const [taskFile, setTaskFile] = useState("");
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatAction = useAction(changed);
@@ -542,9 +566,10 @@ export function AgentWorkspace({
   const size = 25;
   const limit = project ? 64 : 12;
   const base = project ? `/projects/${project.project_id}` : null;
+  const viewFile = onlyLinkedJob ? taskFile : selection.file;
 
   const resourcesQuery = useQuery<{ resources: Resource[]; total: number; counts?: ResourceCounts }>(
-    base ? `${base}/resources?${params({ query: search, file: selection.file, status: statusFilter, offset, limit: size })}`
+    onlyLinkedJob ? null : base ? `${base}/resources?${params({ query: search, file: viewFile, status: statusFilter, offset, limit: size })}`
       : scope === "naev" ? `/resources?${params({ status: statusFilter })}` : null,
     refresh,
   );
@@ -552,19 +577,41 @@ export function AgentWorkspace({
   const progress = useQuery<{ project_revision: number; files: FileProgress[] }>(base && `${base}/files/progress`, refresh);
   const recentJobs = useQuery<JobPage>(scope ? `/jobs?${params({ project: scope, limit: 5 })}` : null, refresh);
   const linkedJobQuery = useQuery<Job>(linkedJobId ? `/jobs/${linkedJobId}` : null, refresh);
+  const linkedJob = linkedJobQuery.data;
 
   const currentFiles = [...new Map((imports.data?.imports ?? []).slice().reverse().map(file => [file.filename, file])).values()];
   const rawResources = resourcesQuery.data?.resources ?? [];
   const filteredNaev = !project && scope === "naev"
     ? rawResources.filter(item => [item.label, item.file, item.occurrence_id].some(v => v?.toLowerCase().includes(search.toLowerCase())))
     : [];
-  const linkedIds = new Set((linkedJobQuery.data?.items ?? []).map(i => i.occurrence_id));
-  const baseRows = project ? rawResources : filteredNaev.slice(offset, offset + size);
-  const rows = onlyLinkedJob && linkedIds.size > 0 ? baseRows.filter(r => linkedIds.has(r.occurrence_id)) : baseRows;
-  const total = onlyLinkedJob && linkedIds.size > 0 ? rows.length : project ? (resourcesQuery.data?.total ?? 0) : filteredNaev.length;
-  const counts: ResourceCounts = resourcesQuery.data?.counts ?? { all: total, translated: 0, untranslated: 0, awaiting_review: 0 };
+  const jobItems = new Map<string, Item>();
+  for (const item of linkedJob?.items ?? []) {
+    const previous = jobItems.get(item.occurrence_id);
+    if (!previous || item.step > previous.step) jobItems.set(item.occurrence_id, item);
+  }
+  const taskResources = [...jobItems.values()].map(jobResource);
+  const taskFiles = [...new Set(taskResources.flatMap(row => row.file ? [row.file] : []))];
+  const taskCounts: ResourceCounts = { all: 0, translated: 0, untranslated: 0, awaiting_review: 0 };
+  const matchingTaskRows = onlyLinkedJob ? taskResources.filter(row => {
+    if (viewFile && row.file !== viewFile) return false;
+    if (search && ![row.label, row.file, row.occurrence_id, ...Object.values(row.metadata ?? {})]
+      .some(value => value?.toLowerCase().includes(search.toLowerCase()))) return false;
+    const status = row.translation_status ?? "untranslated";
+    taskCounts.all++;
+    taskCounts[status]++;
+    return statusFilter === "all" || statusFilter === status;
+  }) : [];
+  const total = onlyLinkedJob ? matchingTaskRows.length : project ? (resourcesQuery.data?.total ?? 0) : filteredNaev.length;
+  const pageOffset = onlyLinkedJob ? Math.min(offset, Math.max(0, Math.ceil(total / size) - 1) * size) : offset;
+  const rows = onlyLinkedJob ? matchingTaskRows.slice(pageOffset, pageOffset + size)
+    : project ? rawResources : filteredNaev.slice(pageOffset, pageOffset + size);
+  const counts: ResourceCounts = onlyLinkedJob ? taskCounts
+    : resourcesQuery.data?.counts ?? { all: total, translated: 0, untranslated: 0, awaiting_review: 0 };
+  const listQuery = onlyLinkedJob ? linkedJobQuery : resourcesQuery;
 
-  const focusedResource = rows.find(r => r.occurrence_id === focusedId) ?? rawResources.find(r => r.occurrence_id === focusedId);
+  const focusedTaskItem = onlyLinkedJob ? jobItems.get(focusedId) : undefined;
+  const focusedResource = focusedTaskItem ? jobResource(focusedTaskItem)
+    : onlyLinkedJob ? undefined : rawResources.find(r => r.occurrence_id === focusedId);
   const effectiveMode = inputMode === "ask" && focusedId ? "ask"
     : inputMode === "job" ? "job"
       : looksLikeQuestion(input, !!focusedId, selection.ids.length > 1) ? "ask" : "job";
@@ -572,6 +619,17 @@ export function AgentWorkspace({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length]);
+
+  const resetListFilters = () => {
+    setStatusFilter("all"); setSearch(""); setSearchInput(""); setOffset(0); setTaskFile("");
+  };
+  const linkJob = (id: string) => {
+    if (onlyLinkedJob && id !== linkedJobId) resetListFilters();
+    setLinkedJobId(id);
+  };
+  const showOnlyJob = (enabled: boolean) => {
+    resetListFilters(); setOnlyLinkedJob(enabled);
+  };
 
   const toggleSelect = (id: string) => {
     const ids = selection.ids.includes(id) ? selection.ids.filter(i => i !== id) : [...selection.ids, id];
@@ -614,20 +672,21 @@ export function AgentWorkspace({
     if (!customText) setInput("");
     const metaParts = [
       targetsToSend.length ? t(`${targetsToSend.length} bound`, `绑定 ${targetsToSend.length} 条`) : undefined,
-      selection.file ? `${t("File", "文件")} ${selection.file}` : undefined,
+      viewFile ? `${t("File", "文件")} ${viewFile}` : undefined,
     ].filter(Boolean).join(" · ");
     pushMessages(old => [...old, { id: crypto.randomUUID(), role: "user", text, meta: metaParts || t("Workspace command", "工作区指令") }]);
 
     void chatAction.run(async () => {
       const job = await json<Job>("/jobs", post({
         text,
-        selection: { project: scope, source_ids: targetsToSend, file: selection.file },
+        ...(targetsToSend.length && asksWhyTranslation(text) ? { intents: ["explain"] } : {}),
+        selection: { project: scope, source_ids: targetsToSend, file: viewFile || undefined },
         upload_id: selection.upload,
         requirements: requirements.trim() || undefined,
         max_calls: Number(budget) || undefined,
       }));
       pushMessages(old => [...old, { id: crypto.randomUUID(), role: "job", jobId: job.job_id }]);
-      setLinkedJobId(job.job_id);
+      linkJob(job.job_id);
     });
   };
 
@@ -638,17 +697,18 @@ export function AgentWorkspace({
     void chatAction.run(async () => {
       const job = await json<Job>("/jobs", post({
         intents: intentsList,
-        selection: { project: scope, source_ids: targetsToSend, file: selection.file, target_lang: project?.target_lang ?? "zh" },
+        selection: { project: scope, source_ids: targetsToSend, file: viewFile || undefined, target_lang: project?.target_lang ?? "zh" },
         upload_id: selection.upload,
         requirements: requirements.trim() || undefined,
         max_calls: Number(budget) || undefined,
       }));
       pushMessages(old => [...old, { id: crypto.randomUUID(), role: "job", jobId: job.job_id }]);
-      setLinkedJobId(job.job_id);
+      linkJob(job.job_id);
     });
   };
 
   const composerControls = <>
+    <TranslationDeletionNotice result={deletion} />
     {(focusedId || selection.ids.length > 0) && <div className="chat-context-bar">
       {focusedResource && <span className="pill pill--info">
         {t("Focus:", "聚焦：")} {focusedResource.label.slice(0, 24)}…
@@ -664,6 +724,8 @@ export function AgentWorkspace({
           onClick={() => runDirectTask(["translate", "export"], t("Translate and export selected entries", "翻译并导出选中文本"))}>{t("Translate & Export", "翻译并导出")}</Button>
         <Button small ghost disabled={!!project && !project.graph_ready}
           onClick={() => runDirectTask(["review"], t("Review selected entries", "审校选中文本"))}>{t("Review Only", "仅审校")}</Button>
+        {project && selection.ids.length > 0 && <Button small ghost className="btn--danger" onClick={() => setDeleteIds([...selection.ids])}>
+          {t("Delete Selected Translations", "删除勾选译文")}</Button>}
       </>}
     </div>}
 
@@ -682,7 +744,7 @@ export function AgentWorkspace({
     {showOpts && <div className="form-grid" style={{ marginBottom: 6 }}>
       <Field label={t("Extra Requirements (Optional)", "附加翻译要求（可选）")}><input className="input" value={requirements} onChange={e => setRequirements(e.target.value)}
         placeholder={t("e.g. Keep sci-fi military tone", "例如：保持科幻军事口吻")} /></Field>
-      <Field label={t("Budget Limit max_calls (Optional)", "调用上限 max_calls（可选）")}><input className="input" type="number" min="1" max="1000" value={budget}
+      <Field label={t("Call Limit (blank = unlimited)", "调用上限（留空为不限）")}><input className="input" type="number" min="1" max="1000" value={budget}
         onChange={e => setBudget(e.target.value)} placeholder={t("Default", "默认")} /></Field>
     </div>}
 
@@ -815,8 +877,8 @@ export function AgentWorkspace({
             }
             return <div className="chat-msg chat-msg--agent" key={msg.id}>
               <JobBubbleCard jobId={msg.jobId} refresh={refresh} changed={changed}
-                onInspectItem={(occId, jId) => { setLinkedJobId(jId); setFocusedId(occId); toggleRight(true); }}
-                onSyncJob={jId => { setLinkedJobId(jId); setOnlyLinkedJob(true); setFocusedId(""); toggleRight(true); }}
+                onInspectItem={(occId, jId) => { linkJob(jId); setFocusedId(occId); toggleRight(true); }}
+                onSyncJob={jId => { linkJob(jId); showOnlyJob(true); setFocusedId(""); toggleRight(true); }}
                 onOpenFullJob={openJob} />
             </div>;
           })}
@@ -841,8 +903,14 @@ export function AgentWorkspace({
         <h4>{t("Projects", "已有项目")}</h4>
         {naev && <div className="row-set"><b>{t("Naev Demo", "Naev 示范区")}</b><span className="sp" /><Button small onClick={() => choose("naev")}>{t("Open", "打开")}</Button></div>}
         {projects.map(p => <div className="row-set" key={p.project_id}><b>{p.name}</b><span className="sp" /><Button small onClick={() => choose(p.project_id)}>{t("Open", "打开")}</Button></div>)}
+      </div> : focusedId && onlyLinkedJob && !focusedTaskItem ? <div className="stack">
+        <Button small ghost onClick={() => setFocusedId("")}>{t("← Back", "← 返回列表")}</Button>
+        <ErrorNote error={linkedJobQuery.error} />
+        {!linkedJobQuery.error && <Empty title={linkedJob ? t("Entry is not in this job", "此条目不属于本任务") : t("Loading entries…", "正在读取条目…")} />}
       </div> : focusedId ? <OccurrenceInspector
         scope={scope} project={project} occurrenceId={focusedId} refresh={refresh} changed={changed}
+        taskItem={focusedTaskItem && linkedJob ? { ...focusedTaskItem, job_id: linkedJob.job_id,
+          job_status: linkedJob.status, target_lang: linkedJob.target_lang ?? undefined } : undefined}
         onBack={() => setFocusedId("")}
         onAskFocused={preset => {
           setInputMode("ask");
@@ -851,22 +919,25 @@ export function AgentWorkspace({
         onOpenJob={openJob}
         onOpenGraphNode={openGraph}
       /> : <div className="stack" style={{ minHeight: 0, flex: 1 }}>
-        {linkedJobQuery.data && linkedIds.size > 0 && <div className="note note--ok row-set">
-          <span>{t("Linked", "联动任务")} <b className="mono" style={{ display: "inline" }}>J-{linkedJobId.slice(0, 6)}</b> ({linkedIds.size})</span>
+        {linkedJobId && (linkedJob || onlyLinkedJob) && <div className="note note--ok row-set">
+          <span>{t("Linked", "联动任务")} <b className="mono" style={{ display: "inline" }}>J-{linkedJobId.slice(0, 6)}</b>{linkedJob && ` (${jobItems.size})`}</span>
           <span className="sp" />
           <Button small ghost={!onlyLinkedJob} primary={onlyLinkedJob}
-            onClick={() => setOnlyLinkedJob(v => !v)}>{onlyLinkedJob ? t("Show All", "显示全部条目") : t("Only Job", "只看本任务")}</Button>
+            onClick={() => showOnlyJob(!onlyLinkedJob)}>{onlyLinkedJob ? t("Show All", "显示全部条目") : t("Only Job", "只看本任务")}</Button>
           <Button small ghost onClick={() => openJob(linkedJobId)}>{t("Details", "详情")}</Button>
-          <button type="button" className="chip-x" aria-label={t("Unlink job", "取消任务联动")} onClick={() => { setLinkedJobId(""); setOnlyLinkedJob(false); }}>×</button>
+          <button type="button" className="chip-x" aria-label={t("Unlink job", "取消任务联动")} onClick={() => { setLinkedJobId(""); showOnlyJob(false); }}>×</button>
         </div>}
 
         <div className="row-set">
           {project ? <>
-            <select className="input" style={{ flex: 1, minWidth: 0 }} aria-label={t("Filter by file", "按文件筛选")} value={selection.file ?? ""} onChange={e => {
-              setOffset(0); setSelection({ ids: [], file: e.target.value || undefined });
+            <select className="input" style={{ flex: 1, minWidth: 0 }} aria-label={t("Filter by file", "按文件筛选")} value={viewFile ?? ""} onChange={e => {
+              const file = e.target.value;
+              setOffset(0);
+              if (onlyLinkedJob) { setTaskFile(file); setSelection({ ...selection, ids: [] }); }
+              else setSelection({ ids: [], file: file || undefined });
             }}>
-              <option value="">{t("All Files", "全部文件")} ({counts.all})</option>
-              {currentFiles.map(f => <option key={f.import_id} value={f.filename}>{f.filename}</option>)}
+              <option value="">{t("All Files", "全部文件")} ({onlyLinkedJob ? jobItems.size : counts.all})</option>
+              {(onlyLinkedJob ? taskFiles : currentFiles.map(f => f.filename)).map(file => <option key={file} value={file}>{file}</option>)}
             </select>
             {!project.resources && <Button small primary onClick={() => setImportOpen(true)}>{t("+ Import", "+ 导入文件")}</Button>}
           </> : <>
@@ -898,6 +969,17 @@ export function AgentWorkspace({
           ))}
         </div>
 
+        <div className="row-set">
+          <Button small primary disabled={!selection.ids.length} onClick={() => setReview({
+            ids: [...selection.ids], job: onlyLinkedJob ? linkedJob : undefined,
+          })}>{t(`Review Selected (${selection.ids.length})`, `审核勾选项（${selection.ids.length}）`)}</Button>
+          <Button small ghost disabled={!rows.some(row => row.translation_status === "awaiting_review")}
+            onClick={() => setReview({ ids: rows.filter(row => row.translation_status === "awaiting_review")
+              .map(row => row.occurrence_id), job: onlyLinkedJob ? linkedJob : undefined })}>
+            {t("Review Pending on This Page", "审核本页待复核项")}
+          </Button>
+        </div>
+
         <form className="row-set" onSubmit={e => { e.preventDefault(); setOffset(0); setSearch(searchInput.trim()); }}>
           <input className="input" style={{ flex: 1 }} placeholder={t("Search source or context…", "搜索原文或上下文…")} value={searchInput}
             onChange={e => setSearchInput(e.target.value)} />
@@ -913,9 +995,10 @@ export function AgentWorkspace({
           <span className="hint">{t("Click any entry to inspect", "点击任意文本查看细节（记忆/图谱/Review）")}</span>
         </div>
 
-        <ErrorNote error={resourcesQuery.error} />
+        <ErrorNote error={listQuery.error} />
         <div className="inspect-list">
-          {!rows.length ? <Empty title={search ? t("No matching entries", "没有匹配的文本") : t("No entries in this view", "当前分类下暂无文本")}>{project && !project.resources ? t("Click '+ Import' above to upload CSV, XLSX, or UTF-8 PO files.", "请点击上方「+ 导入」上传 CSV、XLSX 或 UTF-8 PO 文件。") : undefined}</Empty>
+          {!listQuery.data ? !listQuery.error && <Empty title={t("Loading entries…", "正在读取条目…")} />
+            : !rows.length ? <Empty title={search ? t("No matching entries", "没有匹配的文本") : t("No entries in this view", "当前分类下暂无文本")}>{!onlyLinkedJob && project && !project.resources ? t("Click '+ Import' above to upload CSV, XLSX, or UTF-8 PO files.", "请点击上方「+ 导入」上传 CSV、XLSX 或 UTF-8 PO 文件。") : undefined}</Empty>
             : rows.map(row => {
               const st = row.translation_status ?? "untranslated";
               const dotTone = st === "translated" ? "ok" : st === "awaiting_review" ? "warn" : undefined;
@@ -929,7 +1012,7 @@ export function AgentWorkspace({
                     <span className={`dot ${dotTone ? "dot--" + dotTone : ""}`} />
                     <span className="clip" style={{ flex: 1, fontWeight: 500 }}>{row.label}</span>
                     {row.locked && <span className="mono hint">{t("Locked", "锁定")}</span>}
-                    {!!row.target_version && <span className="mono hint">v{row.target_version}</span>}
+                    {!!row.target && !!row.target_version && <span className="mono hint">v{row.target_version}</span>}
                   </div>
                   <div className="row-set">
                     <span className="clip muted" style={{ flex: 1 }}>
@@ -938,15 +1021,24 @@ export function AgentWorkspace({
                     <span className="mono hint">{locationText(row.location, row.file)}</span>
                   </div>
                 </button>
+                {st === "awaiting_review" && <Button small onClick={() => setReview({
+                  ids: [row.occurrence_id], job: onlyLinkedJob ? linkedJob : undefined,
+                })}>{t("Review", "审核")}</Button>}
               </div>;
             })}
         </div>
-        <Pager total={total} offset={offset} size={size} setOffset={setOffset} />
+        <Pager total={total} offset={pageOffset} size={size} setOffset={setOffset} />
       </div>}
     </aside>}
 
+    {review && <TranslationReview scope={scope} ids={review.ids} job={review.job}
+      changed={changed} close={() => setReview(undefined)} />}
     {project && importOpen && <ImportDialog project={project} close={() => setImportOpen(false)} changed={() => {
       setSelection({ ids: [] }); setOffset(0); changed();
+    }} />}
+    {project && deleteIds && <TranslationDeletion project={project} ids={deleteIds} close={() => setDeleteIds(undefined)} deleted={result => {
+      setDeletion(result); setDeleteIds(undefined); setFocusedId(""); setStatusFilter("all"); setOffset(0);
+      setSelection({ ...selection, ids: [] }); changed();
     }} />}
   </div>;
 }

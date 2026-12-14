@@ -1,0 +1,24 @@
+{
+  "sample_type": "changed_request",
+  "description": "Changed localization request: editor introduces a new mandatory term / translation constraint after initial draft, requiring scoped impact analysis and re-translation.",
+  "project": "celeste",
+  "source_lang": "en",
+  "target_lang": "zh",
+  "initial_request": {
+    "id": "MEMORIAL",
+    "source_text": "-- CELESTE MOUNTAIN --\nThis memorial dedicated to those\nWho perished on the climb",
+    "editor_requirement": null
+  },
+  "changed_request": {
+    "id": "MEMORIAL",
+    "source_text": "-- CELESTE MOUNTAIN --\nThis memorial dedicated to those\nWho perished on the climb",
+    "editor_requirement": "Mandatory glossary update: translate 'CELESTE MOUNTAIN' / 'Celeste Mountain' consistently as '塞莱斯特山' (never '星尘山' or '雪山').",
+    "glossary_rule": {
+      "source": "CELESTE MOUNTAIN",
+      "target": "塞莱斯特山",
+      "mandatory": true
+    }
+  },
+  "expected_behavior": "Without the updated rule, an unconstrained draft drifted to '星尘山'. Under the changed requirement / P4 glossary maintenance workflow, affected items are flagged, re-checked against hard term constraints, and repaired or escalated.",
+  "verify_test_command": ".venv/bin/python -m pytest tests/test_maintenance.py -q"
+}

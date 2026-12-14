@@ -1,27 +1,27 @@
-# 《蔚蓝》英译简中离线演示包
+# Celeste EN→ZH Offline Demo Package
 
-此包基于 Steam build `17282758`。解压后使用 LoRE 工作台即可查看完整演示，无需安装《蔚蓝》或配置模型密钥。
+This package is built from Steam build `17282758`. Once extracted, you can explore the full LoRE workbench demo locally without installing *Celeste* or configuring model API keys.
 
-## 启动
+## Launch
 
-在已有 LoRE 仓库的 `agentdesign` 目录执行。先按 LoRE README 安装依赖并构建前端，再把下方脚本路径换成实际解压位置。
+Run inside `agentdesign/` of the LoRE repository after installing dependencies and building the frontend as described in the main README (replace the script path below with your actual path):
 
 ```powershell
 .\.venv\Scripts\python.exe "D:\path\to\celeste-offline-demo\start_demo.py"
 ```
 
-macOS 和 Linux 使用 `.venv/bin/python /path/to/celeste-offline-demo/start_demo.py`。打开 [本地工作台](http://127.0.0.1:8766/)。端口被占用时给命令加 `--port 8767`。每次启动使用独立数据库副本，可以重复演示同一待复核项。
+On macOS and Linux, run `.venv/bin/python /path/to/celeste-offline-demo/start_demo.py`, then open the [Local Workbench](http://127.0.0.1:8766/). Pass `--port 8767` if port `8766` is busy. Each launch uses an isolated database copy so the pending review item can be demonstrated repeatedly.
 
-## 现场演示
+## Walkthrough
 
-1. 在工作台查看项目里的 533 条源文、3 条可交付译文和 1 条待复核。
-2. 在「图谱与记忆」搜索 `Badeline`、`Strawberries` 或 `Celestial Resort Hotel` 查看有原文证据的图谱关系。
-3. 打开文件的待复核队列，将 `Clear` 的「清除」改为「通关」并批准。回到文件交付，下载含 4 条已批准译文的 CSV。
+1. View the project's 533 source occurrences, 3 deliverable translations, and 1 pending review item in the workbench.
+2. Search `Badeline`, `Strawberries`, or `Celestial Resort Hotel` under **Graph & Memory** to inspect quote-anchored graph relations.
+3. Open the pending review queue, edit `Clear` from `清除` to `通关` and approve it, then return to Export to download the CSV containing 4 approved translations.
 
-## 包内文件
+## Package Contents
 
-- `workbench.sqlite` 保存演示项目、图谱、预置任务和批准记忆。
-- `celeste-en-zh.csv` 是 LoRE 四列英文源文件，`references.jsonl` 是按键对应的官方简中参考。
-- `manifest.json` 记录游戏版本、源文件哈希和数据统计，`acceptance.json` 记录固定回执验收结果。
+- `workbench.sqlite`: Demo project, source graph, pre-populated jobs, and approved memory.
+- `celeste-en-zh.csv`: Four-column English source CSV (`id,source_text,text_type,context`); `references.jsonl` contains the official Simplified Chinese references keyed by ID.
+- `manifest.json`: Game build version, source file hashes, and statistics; `acceptance.json` records deterministic offline fixture checks.
 
-预置图谱关系、译文和审校回执用于复现演示流程。真实模型评测可使用英文 CSV 和独立的参考文件。
+Pre-populated graph links, drafts, and review receipts reproduce the interactive demo flow. Real model evaluation uses the English CSV and isolated reference files.

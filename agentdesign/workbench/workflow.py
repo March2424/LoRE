@@ -4,6 +4,7 @@ from collections import Counter
 from dataclasses import asdict
 import json
 import re
+from string import Template
 from typing import Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -19,6 +20,7 @@ from .evidence import TOOL, ScopedReviewerRetriever, SourceReview
 from .models import SELECTION_SCHEMA, ModelFailure, Responses, parse_review
 
 NAEV_MARKERS = re.compile(r"##|#[0-9A-Za-z]")
+CONTEXT_FIELDS = {"current_resource", "selected_evidence", "source_lang", "target_lang"}
 STOP = END
 
 
@@ -30,11 +32,23 @@ def budget_units(text: str) -> int:
 budget_units.name = "utf8-bytes/1"
 
 
-def hard_problems(retriever, source, target: str, pack: ContextPack) -> list[str]:
+def context_echo(text: str) -> bool:
+    if not text.lstrip().startswith(("{", "```")):
+        return False
+    try:
+        data = parse_json_reply(text)
+    except json.JSONDecodeError:
+        return False
+    return isinstance(data, dict) and CONTEXT_FIELDS <= data.keys()
+
+
+def hard_problems(retriever, source, target: str, pack: ContextPack, *, check_context_echo=True) -> list[str]:
     placeholders = GameSession(retriever).placeholders
     problems = []
     if not target.strip():
         problems.append("Empty translation")
+    if check_context_echo and context_echo(target) and not context_echo(source.source):
+        problems.append("Translation echoes the input context instead of returning only the current source translation")
     if Counter(placeholders(source.source)) != Counter(placeholders(target)):
         problems.append("Placeholder or tag set differs from source")
     if NAEV_MARKERS.findall(source.source) != NAEV_MARKERS.findall(target):
@@ -82,7 +96,19 @@ class TranslationAgent:
         self.placeholders = GameSession(retriever).placeholders
 
     def prompt(self, role, data):
-        return self.prompts[role] + "\nResource payload:\n" + json.dumps(data, ensure_ascii=False)
+        template = self.prompts[role]
+        if role in {"translator", "repairer"} and "$source_text" in template:
+            context = {key: value for key, value in data.items() if key != "source"}
+            return Template(template).substitute(reference_context=json.dumps(context, ensure_ascii=False),
+                                                 source_text=data["source"])
+        return template + "\nResource payload:\n" + json.dumps(data, ensure_ascii=False)
+
+    def draft_for_repair(self, source: str, draft: str) -> str | None:
+        if context_echo(draft) and not context_echo(source):
+            return None
+        if set(self.placeholders(draft)) - set(self.placeholders(source)):
+            return None
+        return draft
 
     def selector(self, pool: CandidatePool, hints: tuple[str, ...], *, item, fixture):
         """Implement the PR #8 selector shape, with a trace of the raw and applied action."""
@@ -125,6 +151,8 @@ class TranslationAgent:
         last_target = ""
         lookup_status = None
         latest_pack = None
+        # Jobs store their prompt templates. Keep the previous checks for replay of older jobs.
+        separated_source = "$source_text" in self.prompts["translator"]
 
         def payload(state):
             pack = state["pack"]
@@ -170,7 +198,7 @@ class TranslationAgent:
 
         def check(state):
             target = state["target"]
-            problems = hard_problems(self.retriever, source, target, state["pack"])
+            problems = hard_problems(self.retriever, source, target, state["pack"], check_context_echo=separated_source)
             self.trace("hard_check", item=item, target_hash=text_hash(target), problems=problems,
                        context_hash=state["pack"].context_hash)
             return {"problems": problems}
@@ -238,7 +266,10 @@ class TranslationAgent:
 
         def repair(state):
             nonlocal last_target
-            request = {**payload(state), "draft": state["target"],
+            draft = state["target"]
+            if separated_source:
+                draft = self.draft_for_repair(source.source, draft)
+            request = {**payload(state), "draft": draft,
                        "hard_check": state["problems"], "review_issues": state["reviewer_issues"]}
             raw, call = self.models.ask(
                 "repairer", self.prompt("repairer", request), item=item, fixture=fixture.get("repairer"),

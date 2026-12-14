@@ -1,0 +1,8 @@
+{
+  "checked_items": 20,
+  "llm_pass_rate_on_sample": 0.55,
+  "human_pass_rate_on_sample": 0.7,
+  "agreement_count": 15,
+  "agreement_rate": 0.75,
+  "cohens_kappa": 0.4792
+}

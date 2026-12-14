@@ -1,0 +1,24 @@
+{
+  "sample_type": "failure_case",
+  "description": "Two failure & bounded-recovery scenarios tested in the agent system: (1) hard-constraint violation triggering bounded repair, and (2) unverified evidence / hallucination risk triggering safe needs_human stopping.",
+  "cases": [
+    {
+      "name": "hard_constraint_repair_success",
+      "id": "CH1_THEO_B",
+      "text_type": "dialogue",
+      "failure_mode": "Initial draft triggers hard_check ('Line break count differs from source' or 'Placeholder or tag set differs from source').",
+      "expected_recovery": "Pi Reviewer issues verdict='repair'; repairer node fixes formatting within max_revisions=1; re-check passes -> committed.",
+      "reference_trace": "eval/results/celeste_100_agent/sample_traces.jsonl (category=repair_success)"
+    },
+    {
+      "name": "hallucination_or_missing_evidence_safe_stop",
+      "id": "POEM_TFR",
+      "text_type": "collectible_text",
+      "source_text": "Center of the earth",
+      "failure_mode": "Draft expands short collectible title with invented poetic lines or unverified context.",
+      "expected_recovery": "Pi Reviewer detects unsupported expansion / missing evidence -> verdict='needs_human', preventing corrupted translation from entering approved memory.",
+      "reference_trace": "eval/results/celeste_100_agent/sample_traces.jsonl (category=needs_human_safe_stop)"
+    }
+  ],
+  "offline_fault_injection_command": ".venv/bin/python run_p0.py --offline && .venv/bin/python run_p0.py --p1 --offline"
+}

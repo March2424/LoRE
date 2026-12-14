@@ -1,0 +1,38 @@
+{
+  "arm": "agent",
+  "n": 100,
+  "status_counts": {
+    "committed": 84,
+    "needs_human": 16
+  },
+  "programmatic_pass_count": 91,
+  "programmatic_pass_rate": 0.91,
+  "context_echo_count": 0,
+  "untranslated_count": 2,
+  "selector_fallback_count": 56,
+  "total_model_calls": 333,
+  "avg_model_calls": 3.33,
+  "total_elapsed_ms": 997607,
+  "avg_elapsed_ms": 9976.1,
+  "prompt_tokens": 773981,
+  "completion_tokens": 28463,
+  "agent_pass_at_1_count": 79,
+  "agent_pass_at_1_rate": 0.79,
+  "agent_final_pass_count": 82,
+  "agent_final_pass_rate": 0.82,
+  "needs_human_count": 16,
+  "needs_human_rate": 0.16,
+  "repair_triggered_count": 12,
+  "repair_success_count": 5,
+  "repair_success_rate": 0.4167,
+  "tool_used_count": 0,
+  "tool_used_counts": {},
+  "lookup_status_counts": {
+    "lookup_not_requested": 91,
+    "no_match": 6,
+    "no_new_evidence": 3
+  },
+  "repacked_count": 0,
+  "hard_problem_initial_count": 8,
+  "hard_problem_final_count": 7
+}

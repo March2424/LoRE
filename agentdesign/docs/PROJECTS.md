@@ -1,12 +1,12 @@
-# 项目后端 · 导入、建图、记忆与交付
+# Project Backend · Import, Graph Building, Memory, and Delivery
 
-这组接口与 Naev 示范区共用 SQLite、任务服务和 Pi Reviewer。每个项目有自己的语言方向、源版本、图快照和批准记忆。浏览器工作台从 `/` 进入，API 可在本机 `/docs` 试用。大部分写操作需要 `Idempotency-Key`，同一操作重试时复用原键。
+These endpoints share SQLite, job orchestration, and Pi Reviewer with the Naev workspace. Each project maintains isolated language directions, source versions, graph snapshots, and approved memory. Access the browser workbench at `/` and interactive API docs at `/docs`. Most write endpoints require `Idempotency-Key` so retries safely replay saved receipts.
 
-在新工作目录中运行 `.venv/bin/python run_api.py --projects-only` 可从空项目库启动。加 `--offline` 使用离线回执。默认启动方式仍加载 Naev 冻结快照，同时可创建其他项目。
+Run `.venv/bin/python run_api.py --projects-only` to start with an empty project library (add `--offline` for mock fixtures). By default, `run_api.py` also loads the frozen Naev snapshot alongside custom projects.
 
-## 文件与图谱
+## Files and Source Graph
 
-CSV 以 [用户提供的 Flare CSV](../flare_entity_input_v0.2.csv) 为默认输入契约。
+CSV imports follow the four-column contract shown in [flare_entity_input_v0.2.csv](../flare_entity_input_v0.2.csv):
 
 ```csv
 id,source_text,text_type,context
@@ -14,34 +14,36 @@ example_01,Antlion,enemy_name,
 example_02,Antlion Nest,location_name,
 ```
 
-`id` 在同一项目文件内稳定且唯一。相同原文在不同位置用不同 ID。CSV 和 Excel 可以显式映射 `document`、`scene`、`block`、`branch_id`、`phase_id`、`speaker_id`、`addressee_id`、`topic_id`、`requirements` 等元数据。空上下文保留为空，物理行位置用于回写。Excel 默认使用第一张工作表，可指定表名和列，例如 `options={"sheet":"Dialog","id_column":"Key","source_column":"English","target_column":"Chinese","columns":{"branch_id":"Route"}}`。独立译文列只用于原文件保留和导出。PO 使用 `msgid` 和 `msgid_plural` 的原文，并保留 `msgctxt`、条目位置和引用。
+`id` must be unique and stable within a project file (distinct occurrences of identical source strings use distinct IDs). CSV and XLSX imports support mapping `document`, `scene`, `block`, `branch_id`, `phase_id`, `speaker_id`, `addressee_id`, `topic_id`, `requirements`, and an optional preserved target column (`options={"sheet":"Dialog","id_column":"Key","source_column":"English","target_column":"Chinese","columns":{"branch_id":"Route"}}`); preserved target columns are used solely for round-trip export and never leaked to translation models. PO imports extract `msgid` and `msgid_plural` while preserving `msgctxt`, entry positions, and references.
 
-| 接口 | 操作 |
+| Endpoint | Operation |
 | --- | --- |
-| `POST /projects` | 提供 `name`、`source_lang` 和 `target_lang`，当前支持 `en` 与 `zh`。初始批准记忆为零。 |
-| `POST /projects/{id}/imports?filename=...` | 请求体直接上传 CSV、XLSX 或 UTF-8 PO，`options` 接受列映射 JSON。传 `preview=true` 只解析并报告新增、修改、移除和跳过项。 |
-| `GET /projects/{id}/resources` · `GET /projects/{id}/imports` | 查询当前来源和历史导入批次。重新上传同名文件会比较版本。同内容重复上传复用活动导入。 |
-| `POST /projects/{id}/graph/build` | 建图入队。可设批量大小、调用数和单批输入/输出预算。例如 `{"batch_size":3,"max_calls":1,"max_input_tokens":3800,"max_output_tokens":1800}`。 |
-| `GET /jobs/{job_id}` | 查看建图批次、失败结果和发布快照。恢复失败批次用 `/retry`，服务商结果未知时需明确确认。 |
-| `GET /projects/{id}/graph` | 用 `snapshot_id`、`node_id`、`query` 或 `branch_id` 查看版本化局部图。节点与边含来源位置和当前有效性。 |
+| `POST /projects` | Creates a project with `name`, `source_lang`, and `target_lang` (`en` or `zh`) and empty initial approved memory |
+| `POST /projects/{id}/imports?filename=...` | Uploads CSV, XLSX, or UTF-8 PO bytes with optional `options` mapping JSON; `preview=true` reports added, modified, removed, and skipped rows |
+| `GET /projects/{id}/resources` · `GET /projects/{id}/imports` | Lists current resources and import history; re-uploading compares source versions and identical uploads reuse active imports |
+| `POST /projects/{id}/graph/build` | Enqueues graph extraction with `batch_size`, `max_calls`, `max_input_tokens`, and `max_output_tokens` |
+| `GET /jobs/{job_id}` | Inspects build batches, failures, and published snapshots; resume failed batches via `/retry` |
+| `GET /projects/{id}/graph` | Queries versioned local subgraphs by `snapshot_id`, `node_id`, `query`, or `branch_id`, returning nodes/edges with quotes and validity status |
 
-结构入库使用项目独立的 occurrence 节点。实体关系提取复用研究包的 AutoGraphBuilder，保存原文证据和程序校验状态。默认只提取尚未覆盖的源版本。新增、修改或移除源记录后，翻译等候新快照发布。建图中断时保留已成功批次。请求的建图调用上限低于预计批次数时直接返回所需批次数。可传 `extract:false` 发布仅含结构的快照。
+Graph construction creates project-isolated occurrence nodes and reuses `AutoGraphBuilder`, persisting verbatim quotes and programmatic verification status. By default only unextracted source versions are processed, preserving completed batches on interruption and supporting `extract:false` for structural snapshots.
 
-## 模型、翻译和记忆
+## Models, Translation, and Memory
 
-- `POST /model-profiles` 登记连接，字段为 `name`、`model`、`base_url`、可选的 `api_key_env` 和 `timeout_seconds`。当前适配 OpenAI Responses 兼容端点，包括实现该接口的本地服务。默认走现有 DeepSeek。远端自定义连接由服务环境设置 `WORKBENCH_MODEL_<NAME>_URL` 和对应的 `WORKBENCH_MODEL_<NAME>_KEY`。API 仅保存变量名。填写 `DEEPSEEK_API_KEY` 时，端点须与工作台默认网关一致。
-- `PUT /projects/{id}/model-roles` 传 `{"roles":{"extractor":"<profile-id>","translator":"<profile-id>"}}`。可绑定建图、选择、翻译、Pi 审校、修复和意图。绑定在任务创建时冻结。可用 `POST /model-profiles/{profile_id}/probe` 加 `{"role":"reviewer"}` 验证连接与实际工具回执。真实探针会发请求。
-- `POST /jobs` 传 `selection.project` 和目标资源 ID，可指定 `max_calls`。大文件使用 `POST /projects/{id}/translation-batches`，传 `file` 或 `targets`、`batch_size`、`max_calls_per_batch`。前批完成或由编辑确认部分交付后，下一批读取最新批准记忆；失败或取消的前批会阻塞后批。
-- `/jobs/{id}/pause` 在当前条目或建图批次完成后暂停。用 `/resume` 继续。翻译任务可以附补充 `requirements`，供尚未开始的条目使用。
-- `GET /projects/{id}/memory` 分别列出批准项和待审项。验证通过的译文追加为项目 TM。术语或角色笔记可通过 `/memory/drafts` 建议，再用 `/memory/{record_id}/{version}/approve` 批准，或对已批准知识用 `/retire` 退役。草稿和原文件已有译文留在批准库之外。人工词条须有原文引文，角色笔记须有已知说话人。
-- `GET /jobs/{job_id}/items/{step}/{occurrence_id}/evidence` 返回候选、实际输入、主动补查和审校轨迹。下一批复用 TM 时保存依赖版本。源记录被改动或移除时，旧证据以及依赖它的记忆失效。
+- `POST /model-profiles` registers OpenAI Responses/Chat Completions-compatible profiles (`name`, `model`, `base_url`, optional `api_key_env`, `timeout_seconds`), defaulting to DeepSeek (`DEEPSEEK_API_KEY`) or environment variables `WORKBENCH_MODEL_<NAME>_URL` / `WORKBENCH_MODEL_<NAME>_KEY`. The API stores only variable names, never raw secrets.
+- `PUT /projects/{id}/model-roles` binds profiles to `extractor`, `selector`, `translator`, `reviewer`, `repairer`, and `intent`, frozen onto jobs at creation time. `POST /model-profiles/{profile_id}/probe` tests live connectivity and tool-calling capability.
+- `POST /jobs` accepts `selection.project`, target IDs, and optional `max_calls`. Large files use `POST /projects/{id}/translation-batches` (`file` or `targets`, `batch_size`, `max_calls_per_batch`), where subsequent batches read newly approved TM after prior batches finish or accept partial delivery.
+- `/jobs/{id}/pause` pauses cleanly after the current item/batch, and `/resume` resumes with optional updated `requirements` for unstarted items.
+- `GET /projects/{id}/memory` lists approved items and pending drafts. Approved translations append to project TM; glossary terms (with source quotes) and character notes (bound to known speakers) can be drafted via `/memory/drafts`, approved via `/memory/{record_id}/{version}/approve`, or retired via `/retire`.
+- `GET /jobs/{job_id}/items/{step}/{occurrence_id}/evidence` exposes candidate pools, actual inputs, active lookups, and review traces. Downstream batches record TM dependency versions, and modifying or removing source entries invalidates dependent evidence and memory.
 
-## 交付
+## Delivery
 
-`GET /projects/{id}/imports/{import_id}/export` 回写该文件的已批准有效译文。另有 `/export/report` 列出排除项。XLSX 保留其他工作表的数据和公式，CSV 保留其他列数据。项目 PO 保留条目、上下文和引用，并按项目目标语言输出复数槽位。有 Gettext 时执行 `msgfmt --check` 并读回编译结果。对共用同一中文复数槽却给出不同译法的条目，保留原译文并列入排除。Naev 原生 PO 入口继续使用专用写回策略。
+"Delete All Project Translations" in the workbench and "Delete Selected Translations" in Agent Chat call `POST /projects/{id}/translations/delete` (first with `preview=true`, then confirming with `expected_token`). Deletion clears target translation versions, pending review drafts, and recoverable versions while retiring associated TM and dependent memory; original imports, standalone glossary/notes, source graphs, and audit trails remain intact. Locked entries are skipped, and active (`queued`/`running`/`paused`) project translation jobs block deletion.
 
-## 验证
+`GET /projects/{id}/imports/{import_id}/export` writes valid approved translations back into the original format (alongside `/export/report` for exclusions): XLSX preserves other sheets and formulas, CSV preserves non-target columns, and project PO files preserve entries, contexts, references, and target plural slots, running `msgfmt --check` when Gettext is installed and excluding conflicting shared Chinese plural slots while preserving original text.
 
-- 按原始 CSV 文件离线解析了 4,416 条，解析过程没有建图模型调用。
-- [离线集成用例](../tests/test_projects.py) 覆盖 CSV、XLSX 和 PO、项目建图、原格式回写、前后批 TM、术语批准、源版本更新和增量建图。
-- [小样本脚本](../smoke_project_graph.py) 选用 3 条 Flare 资源。真实 DeepSeek 共调用 1 次，产出 3 个实体、4 条关系，批准记忆为 0。逐条报告保存在本地 `runs/p6-deepseek-smoke/acceptance.json`。首次运行的 smoke 报告未采到 token 用量，后续脚本已修正账本查询。
+## Verification
+
+- Offline CSV parsing verified across 4,416 rows with zero graph-extraction model calls.
+- [Offline integration tests](../tests/test_projects.py) cover CSV/XLSX/PO round-trips, graph builds, cross-batch TM, term approvals, source updates, and incremental graph rebuilds.
+- [smoke_project_graph.py](../smoke_project_graph.py) verified 3 Flare items against live DeepSeek (`1` call, `3` entities, `4` relations, `0` initial approved memory; `runs/p6-deepseek-smoke/acceptance.json`).

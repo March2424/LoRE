@@ -1,0 +1,19 @@
+{
+  "arm": "baseline",
+  "n": 100,
+  "status_counts": {
+    "committed": 100
+  },
+  "programmatic_pass_count": 84,
+  "programmatic_pass_rate": 0.84,
+  "context_echo_count": 0,
+  "untranslated_count": 2,
+  "selector_fallback_count": 32,
+  "total_model_calls": 200,
+  "avg_model_calls": 2.0,
+  "total_elapsed_ms": 759952,
+  "avg_elapsed_ms": 7599.5,
+  "prompt_tokens": 616936,
+  "completion_tokens": 25501,
+  "hard_problem_count": 14
+}

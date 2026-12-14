@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-11-24T16:32:42.534014+00:00",
+  "n": 100,
+  "baseline": {
+    "programmatic_pass_rate": 0.84,
+    "llm_raw_pass_rate": 0.89,
+    "external_pass_at_1_rate": 0.81,
+    "external_pass_at_1_count": 81,
+    "mean_score_1_to_5": 4.39,
+    "leakage_counts": {
+      "none": 97,
+      "format_leak": 3
+    }
+  },
+  "agent": {
+    "programmatic_pass_rate": 0.91,
+    "llm_raw_pass_rate": 0.88,
+    "external_pass_at_1_rate": 0.82,
+    "external_pass_at_1_count": 82,
+    "mean_score_1_to_5": 4.27,
+    "leakage_counts": {
+      "none": 97,
+      "evidence_leak": 2,
+      "format_leak": 1
+    }
+  },
+  "pairwise_preference": {
+    "agent_win": 24,
+    "baseline_win": 29,
+    "tie": 47
+  },
+  "by_text_type": {
+    "chapter_title": {
+      "n": 3,
+      "baseline_external_pass": 1.0,
+      "agent_external_pass": 1.0,
+      "baseline_mean_score": 5.0,
+      "agent_mean_score": 5.0
+    },
+    "character_name": {
+      "n": 4,
+      "baseline_external_pass": 0.75,
+      "agent_external_pass": 0.75,
+      "baseline_mean_score": 4.75,
+      "agent_mean_score": 4.75
+    },
+    "checkpoint_name": {
+      "n": 8,
+      "baseline_external_pass": 1.0,
+      "agent_external_pass": 0.875,
+      "baseline_mean_score": 4.625,
+      "agent_mean_score": 3.75
+    },
+    "collectible_text": {
+      "n": 4,
+      "baseline_external_pass": 1.0,
+      "agent_external_pass": 0.75,
+      "baseline_mean_score": 5.0,
+      "agent_mean_score": 4.0
+    },
+    "credits": {
+      "n": 1,
+      "baseline_external_pass": 1.0,
+      "agent_external_pass": 1.0,
+      "baseline_mean_score": 5.0,
+      "agent_mean_score": 5.0
+    },
+    "dialogue": {
+      "n": 35,
+      "baseline_external_pass": 0.6,
+      "agent_external_pass": 0.6857,
+      "baseline_mean_score": 3.971,
+      "agent_mean_score": 4.0
+    },
+    "location_name": {
+      "n": 3,
+      "baseline_external_pass": 1.0,
+      "agent_external_pass": 1.0,
+      "baseline_mean_score": 4.0,
+      "agent_mean_score": 5.0
+    },
+    "narrative": {
+      "n": 5,
+      "baseline_external_pass": 1.0,
+      "agent_external_pass": 0.8,
+      "baseline_mean_score": 5.0,
+      "agent_mean_score": 3.8
+    },
+    "tutorial": {
+      "n": 10,
+      "baseline_external_pass": 0.9,
+      "agent_external_pass": 0.8,
+      "baseline_mean_score": 4.5,
+      "agent_mean_score": 4.3
+    },
+    "ui": {
+      "n": 27,
+      "baseline_external_pass": 0.8889,
+      "agent_external_pass": 0.963,
+      "baseline_mean_score": 4.519,
+      "agent_mean_score": 4.63
+    }
+  },
+  "runtime_arms": {
+    "baseline": {
+      "arm": "baseline",
+      "n": 100,
+      "status_counts": {
+        "committed": 100
+      },
+      "programmatic_pass_count": 84,
+      "programmatic_pass_rate": 0.84,
+      "context_echo_count": 0,
+      "untranslated_count": 2,
+      "selector_fallback_count": 32,
+      "total_model_calls": 200,
+      "avg_model_calls": 2.0,
+      "total_elapsed_ms": 759952,
+      "avg_elapsed_ms": 7599.5,
+      "prompt_tokens": 616936,
+      "completion_tokens": 25501,
+      "hard_problem_count": 14
+    }
+  },
+  "judge_model": "deepseek-v4.1-flash-1017"
+}

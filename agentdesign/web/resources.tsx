@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type FileReviewScope, type JobPage, type Location, type Project, type Resource, type Selection,
   download, json, langLabel, locationText, params, post, reasonText, saveBlob, useQuery } from "./api";
 import { type Locale, useI18n } from "./i18n";
 import { type Composer } from "./jobs";
 import { Button, Empty, ErrorNote, Field, Grid, Head, Modal, Pager, Section, Status, useAction } from "./ui";
+import { TranslationDeletion, TranslationDeletionNotice, type DeletedTranslations } from "./translation-deletion";
 
 export type Import = {
   import_id: string; filename: string; format: string; rows: number;
@@ -186,7 +187,7 @@ export function BatchDialog({ project, selection, initialFile, close, openJob }:
       void action.run(async () => {
         const result = await json<{ jobs: { job_id: string }[] }>(`/projects/${project.project_id}/translation-batches`, post({
           ...(scopeMode === "selected" ? { targets: selection.ids } : targetFile ? { file: targetFile } : {}),
-          batch_size: Number(form.get("size")), max_calls_per_batch: Number(form.get("limit")),
+          batch_size: Number(form.get("size")), max_calls_per_batch: Number(form.get("limit")) || undefined,
           requirements: String(form.get("requirements")).trim() || undefined,
         }));
         openJob(result.jobs[0].job_id);
@@ -198,7 +199,7 @@ export function BatchDialog({ project, selection, initialFile, close, openJob }:
       </select></Field>
       <div className="form-grid">
         <Field label={t("Batch Size (1–64)", "每批条数 (1–64)")}><input className="input" type="number" name="size" min="1" max="64" defaultValue="12" required /></Field>
-        <Field label={t("Max Calls / Batch", "单批调用上限")}><input className="input" type="number" name="limit" min="1" max="1000" defaultValue="72" required /></Field>
+        <Field label={t("Max Calls / Batch (blank = unlimited)", "单批调用上限（留空为不限）")}><input className="input" type="number" name="limit" min="1" max="1000" /></Field>
       </div>
       <Field label={t("Extra Requirements (Optional)", "补充要求（可选）")}><textarea className="textarea" name="requirements" maxLength={5000} /></Field>
       <p className="muted">{t("Subsequent batches automatically inherit newly approved memory from earlier batches for consistent terms and tone.", "前一批完成或被确认部分交付后，下一批会自动读取最新已批准记忆，保持译名与语气一致。")}</p>
@@ -223,7 +224,7 @@ export function Deliver({ project, file, close }: { project: Project; file: Impo
       </div>
       {report.data.validation && <div className="panel">
         <div className="row-set">
-          <b>{t("Format & Compile Check", "格式与编译校验")}</b>
+          <b>{t("Format & Compile Check (advisory)", "格式与编译检查（仅提示）")}</b>
           <Status value={report.data.validation.ok ? "passed" : "failed"} pill />
           {report.data.validation.level && <span className="mono hint">{report.data.validation.level}</span>}
         </div>
@@ -240,7 +241,7 @@ export function Deliver({ project, file, close }: { project: Project; file: Impo
       <div className="dialog__foot">
         <Button onClick={() => saveBlob(new Blob([JSON.stringify(report.data, null, 2)], { type: "application/json" }),
           `${file.filename}.report.json`)}>{t("Download Report", "下载检查报告")}</Button>
-        <Button primary disabled={action.busy || report.data.validation?.ok === false || report.data.translated === 0}
+        <Button primary disabled={action.busy || report.data.translated === 0}
           onClick={() => void action.run(() => download(path, file.filename))}>{t("Download Exported File", "下载原格式文件")}</Button>
       </div>
     </>}
@@ -265,7 +266,9 @@ export function Resources({
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
-  const [dialog, setDialog] = useState<"import" | "batches" | null>(null);
+  const sourceSearch = useRef<HTMLFormElement>(null);
+  const [dialog, setDialog] = useState<"import" | "batches" | "delete" | null>(null);
+  const [deletion, setDeletion] = useState<DeletedTranslations>();
   const [batchFile, setBatchFile] = useState<string>();
   const [delivery, setDelivery] = useState<Import>();
   const [detail, setDetail] = useState<Resource>();
@@ -284,6 +287,10 @@ export function Resources({
     .some(value => value?.toLowerCase().includes(search.toLowerCase()))) : [];
   const total = project ? resources.data?.total : upload ? po.data?.total : native.length;
   const rows = project ? all : upload ? [] : native.slice(offset, offset + size);
+  const changePage = (next: number) => {
+    sourceSearch.current?.scrollIntoView({ block: "start", inline: "nearest" });
+    setOffset(next);
+  };
 
   const visibleIds = project
     ? rows.map(r => r.occurrence_id)
@@ -334,10 +341,13 @@ export function Resources({
             });
           }} /></label> : null}
       <Button primary={!scope} onClick={createProject}>{t("+ New Project", "+ 新建项目")}</Button>
+      {project && !!project.resources && <Button ghost className="btn--danger" onClick={() => setDialog("delete")}>
+        {t("Delete All Project Translations", "删除项目全部译文")}</Button>}
     </Head>
 
     {offline && <div className="note">{t("Offline demo mode: fixed provider fixtures enabled. Supports import, graph build, review edits, export checks & policy replay.", "离线演示模式 · 使用固定回执运行 Agent。支持导入文件、建图、人工改译、原格式检查交付与反馈回放。")}</div>}
     <ErrorNote error={action.error || resources.error || po.error || imports.error || progress.error} />
+    <TranslationDeletionNotice result={deletion} />
 
     {!scope ? <div className="split">
       <div className="split__main">
@@ -447,7 +457,7 @@ export function Resources({
         </>}
 
         <Section>{t("Source Entries", "源条目列表")}{selection.file ? ` · ${selection.file}` : ""}</Section>
-        <form className="row-set" onSubmit={event => { event.preventDefault(); setOffset(0); setSearch(query.trim()); }}>
+        <form ref={sourceSearch} className="row-set" onSubmit={event => { event.preventDefault(); setOffset(0); setSearch(query.trim()); }}>
           <input className="input" aria-label={t("Search source", "搜索原文")} placeholder={t("Search source or context…", "搜索原文或上下文…")} maxLength={250} value={query} onChange={event => setQuery(event.target.value)} />
           {project && <select className="input" aria-label={t("Filter by file", "按文件筛选")} value={selection.file ?? ""} onChange={event => {
             setOffset(0); setSelection({ ids: [], file: event.target.value || undefined });
@@ -478,7 +488,8 @@ export function Resources({
         </div>}
 
         {total === 0 && <Empty title={search ? t("No matching entries", "没有匹配的源条目") : t("No imported entries yet", "还没有导入源条目")} />}
-        {(!!rows.length || !!po.data?.entries.length) && <div className="table">
+        {total !== undefined && total > size && <Pager total={total} offset={offset} size={size} setOffset={changePage} />}
+        {(!!rows.length || !!po.data?.entries.length) && <div className="table" tabIndex={0} role="region" aria-label={t("Source entries", "源条目")}>
           <Grid columns={columns} header>
             <input type="checkbox" aria-label={t("Select all on page", "全选本页条目")} checked={allVisibleSelected} onChange={toggleAllVisible} />
             <span>{t("Source", "原文")}</span><span>{t("File & Location", "文件与位置")}</span><span>{t("Rev", "源版本")}</span><span />
@@ -498,7 +509,7 @@ export function Resources({
             </Grid>) : <Grid key={entry.id} columns={columns}><span /><span className="clip" title={entry.source}>{entry.source}</span>
               <span className="muted">{t("No snapshot match", "暂无源快照映射")}</span><span /><span /></Grid>)}
         </div>}
-        {total !== undefined && <Pager total={total} offset={offset} size={size} setOffset={setOffset} />}
+        {total !== undefined && <Pager total={total} offset={offset} size={size} setOffset={changePage} />}
       </div>
 
       <aside className="split__side">
@@ -539,6 +550,9 @@ export function Resources({
     }} />}
     {project && dialog === "batches" && <BatchDialog project={project} selection={selection} initialFile={batchFile}
       close={() => { setDialog(null); setBatchFile(undefined); }} openJob={openJob} />}
+    {project && dialog === "delete" && <TranslationDeletion project={project} close={() => setDialog(null)} deleted={result => {
+      setDeletion(result); setDialog(null); setSelection({ ...selection, ids: [] }); changed();
+    }} />}
     {project && delivery && <Deliver project={project} file={delivery} close={() => setDelivery(undefined)} />}
     {detail && <Modal title={t("Source Entry Details", "源条目详情")} close={() => setDetail(undefined)}>
       <div className="source text-block">{detail.label}</div>

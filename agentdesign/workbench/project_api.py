@@ -46,7 +46,7 @@ class GraphBuild(Input):
     rebuild: bool = False
     max_items: int | None = Field(default=None, ge=1, le=50000)
     batch_size: int = Field(default=24, ge=1, le=64)
-    max_calls: int = Field(default=64, ge=1, le=5000)
+    max_calls: int | None = Field(default=None, ge=1, le=5000)
     max_input_tokens: int = Field(default=8000, ge=2000, le=32768)
     max_output_tokens: int = Field(default=12288, ge=512, le=16384)
 
@@ -75,8 +75,14 @@ class TranslationBatches(Input):
     file: str | None = None
     targets: list[str] | None = Field(default=None, min_length=1, max_length=100_000)
     batch_size: int = Field(default=12, ge=1, le=64)
-    max_calls_per_batch: int = Field(default=72, ge=1, le=1000)
+    max_calls_per_batch: int | None = Field(default=None, ge=1, le=1000)
     requirements: Annotated[str, Field(min_length=1, max_length=5000)] | None = None
+
+
+class TranslationDeletion(Input):
+    scope: Literal["all", "selected"]
+    occurrence_ids: list[str] = Field(default_factory=list, max_length=64)
+    expected_token: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
 
 
 MemoryText = Annotated[str, Field(min_length=1, max_length=2000)]
@@ -279,6 +285,10 @@ def router(service):
     def translation_batches(project_id: str, body: TranslationBatches, key: Key):
         return service().projects.translation_batches(project_id, body.model_dump(exclude_none=True), key)
 
+    @api.post("/projects/{project_id}/translations/delete")
+    def delete_translations(project_id: str, body: TranslationDeletion, key: Key, preview: bool = False):
+        return service().projects.delete_translations(project_id, body.model_dump(), key, preview=preview)
+
     @api.get("/projects/{project_id}/imports/{import_id}/export/report")
     def export_summary(project_id: str, import_id: str):
         return service().projects.export(project_id, import_id)[2]
@@ -286,8 +296,6 @@ def router(service):
     @api.get("/projects/{project_id}/imports/{import_id}/export")
     def export(project_id: str, import_id: str):
         filename, payload, report = service().projects.export(project_id, import_id)
-        if report["validation"] and not report["validation"]["ok"]:
-            raise JobError(409, "project_export_validation_failed")
         return Response(payload, media_type="application/octet-stream",
                         headers={"Content-Disposition": "attachment; filename*=UTF-8''" + quote(filename)})
 

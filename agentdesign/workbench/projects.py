@@ -379,8 +379,11 @@ class Projects:
             JOIN p6_files f ON f.project=json_extract(j.data, '$.project_id')
             JOIN p6_resources r ON r.import_id=f.import_id AND r.occurrence=t.item
             LEFT JOIN p2_heads h ON h.item=r.occurrence
-            WHERE f.project=? AND (? IS NULL OR f.filename=?) AND j.status='awaiting_review'
-              AND t.step=json_extract(j.data, '$.cursor') AND json_extract(t.data, '$.status')='needs_human'
+            WHERE f.project=? AND (? IS NULL OR f.filename=?)
+              AND ((j.status='awaiting_review' AND t.step=json_extract(j.data, '$.cursor'))
+                   OR (j.status='partial' AND json_extract(j.data, '$.accepted_partial')=1))
+              AND json_extract(t.data, '$.status') IN ('needs_human','failed','excluded')
+              AND COALESCE(json_extract(t.data, '$.reason'), '')<>'translation_deleted'
               AND r.version=json_extract(t.data, '$.source_version')
               AND COALESCE(h.locked, 0)=0 AND COALESCE(h.version, 0)=json_extract(t.data, '$.expected_version')
               AND (json_extract(j.data, '$.steps[' || t.step || '].intent')='review'
@@ -606,7 +609,7 @@ class Projects:
         graph = GraphStore(repo.memory)
         index = len(build["completed"])
         if build["extract"] and index < len(build["batches"]):
-            if index >= build["max_calls"]:
+            if build.get("max_calls") is not None and index >= build["max_calls"]:
                 with repo.transaction():
                     current = repo.get(job["job_id"])
                     if current["status"] != "running":
@@ -706,6 +709,103 @@ class Projects:
             if self.workbench._eligible(repo, item, version):
                 approved.append(repo.memory.get(MemoryRef(**repo.version(item, version)["memory_ref"])))
         return approved
+
+    def delete_translations(self, project_id, spec, key, *, preview=False):
+        selected = set(spec["occurrence_ids"])
+        all_entries = spec["scope"] == "all"
+        if all_entries == bool(selected):
+            raise JobError(422, "invalid_translation_deletion_scope")
+        if not preview and not spec["expected_token"]:
+            raise JobError(422, "translation_deletion_preview_required")
+        action = f"p6-delete-translations:{project_id}"
+        with closing(self.workbench.open()) as repo, repo.transaction():
+            project = self.get(repo, project_id)
+            if not preview and (receipt := repo.action(action, key, spec)):
+                return receipt
+            if all_entries:
+                selected = {row[0] for row in repo.db.execute("""
+                    SELECT DISTINCT r.occurrence FROM p6_resources r JOIN p6_imports i ON i.id=r.import_id
+                    WHERE i.project=?
+                    """, (project_id,))}
+            elif selected - self.resources(repo, project_id).keys():
+                raise JobError(404, "resource_not_found")
+
+            selection_json = encode(sorted(selected))
+            states = {item: repo.head(item) for item in selected}
+            versions = repo.db.execute("""
+                SELECT item,data FROM p2_versions WHERE item IN (SELECT value FROM json_each(?))
+                """, (selection_json,)).fetchall()
+            rows = [json.loads(row[0]) for row in repo.db.execute("""
+                SELECT i.data FROM p2_items i JOIN p2_jobs j ON j.id=i.job
+                WHERE json_extract(j.data,'$.project_id')=? AND i.item IN (SELECT value FROM json_each(?))
+                """, (project_id, selection_json))]
+            affected = {r["item"] for r in versions} | {r["occurrence_id"] for r in rows if r.get("target")}
+            locked = {item for item in affected if states[item][1]}
+            removable = affected - locked
+            token = text_hash(encode([
+                project["revision"], sorted((item, states[item]) for item in affected),
+                sorted((row["job_id"], row["step"], row["occurrence_id"], text_hash(row["target"]))
+                       for row in rows if row.get("target")),
+            ]))
+            result = {"token": token, "count": len(removable), "skipped_locked": len(locked)}
+            if preview:
+                return result
+            if spec["expected_token"] != token:
+                raise JobError(409, "translation_deletion_changed")
+            if removable and repo.db.execute("""
+                SELECT 1 FROM p2_jobs WHERE json_extract(data,'$.project_id')=?
+                AND json_extract(data,'$.source_kind')='project' AND status IN ('queued','running','paused') LIMIT 1
+                """, (project_id,)).fetchone():
+                raise JobError(409, "translation_deletion_active_jobs")
+            if removable:
+                refs = [MemoryRef(**json.loads(row["data"])["memory_ref"]) for row in versions if row["item"] in removable]
+                repo.memory._invalidate_many(refs, "translation_deleted")
+                for item in removable:
+                    # Advance the generation so stale approval and rollback requests cannot revive a deleted draft.
+                    repo.set_head(item, states[item][0] + 1, False)
+                ids = encode(sorted(removable))
+                repo.db.execute("DELETE FROM p2_versions WHERE item IN (SELECT value FROM json_each(?))", (ids,))
+                repo.db.execute("DELETE FROM p4_pending WHERE item IN (SELECT value FROM json_each(?))", (ids,))
+                self._clear_job_translations(repo, project_id, removable, rows)
+            result["deleted"] = sorted(removable)
+            repo.save_action(action, key, spec, result)
+            return result
+
+    @staticmethod
+    def _clear_job_translations(repo, project_id, removed, rows):
+        changed_jobs = set()
+        for row in rows:
+            if row["occurrence_id"] not in removed:
+                continue
+            row.update(status="excluded", reason="translation_deleted", target=None, input_target=None,
+                       draft_hash=None, pack=None, evidence_refs=[])
+            row.pop("version", None)
+            repo.put_item(row)
+            changed_jobs.add(row["job_id"])
+        jobs = repo.db.execute("SELECT data FROM p2_jobs WHERE json_extract(data,'$.project_id')=?", (project_id,)).fetchall()
+        for (data,) in jobs:
+            job = json.loads(data)
+            job_id = job["job_id"]
+            changed = job_id in changed_jobs
+            for result in job["results"]:
+                discarded = set()
+                for field in ("records", "drafts"):
+                    if field in result:
+                        discarded.update(row.get("occurrence_id") for row in result[field] if row.get("occurrence_id") in removed)
+                        result[field] = [row for row in result[field] if row.get("occurrence_id") not in removed]
+                if discarded:
+                    changed = True
+                    result["exclusions"] = [row for row in result.get("exclusions", []) if row.get("occurrence_id") not in discarded]
+                    result["exclusions"].extend({"occurrence_id": item, "reason": "translation_deleted"} for item in sorted(discarded))
+                    result.pop("explanation", None)
+                    result.pop("explained_entries", None)
+            if not changed:
+                continue
+            if job["status"] == "awaiting_review" and not any(
+                row["status"] in {"needs_human", "conflict", "locked", "failed"} for row in repo.items(job_id, job["cursor"])
+            ):
+                job.update(status="partial", reason="translation_deleted")
+            repo.put(job, event="job")
 
     def stage_memory(self, project_id, spec, key):
         with closing(self.workbench.open()) as repo, repo.transaction():

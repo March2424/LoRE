@@ -323,7 +323,7 @@ class FeedbackLoop:
                      "current_resource": json.loads(pack.manifest["current_source_context"]),
                      "selected_evidence": json.loads(pack.model_context), "draft": draft, "hard_check": initial,
                      "editor_requirement": (job["plan"] or {}).get("requirements")}
-            models = Responses({**job["config"], "max_calls": min(job["config"]["max_calls"], 2)}, record, PI,
+            models = Responses({**job["config"], "max_calls": min(job["config"].get("max_calls") or 2, 2)}, record, PI,
                                secret_resolver=self.workbench.projects.resolve_secret)
             try:
                 reply, _ = models.pi(prompts["reviewer_source"] + "\nResource payload:\n" + json.dumps(query, ensure_ascii=False),
@@ -424,7 +424,7 @@ class FeedbackLoop:
                                      "policy": job.get("policy", {}).get("components"),
                                      "historical_status": case["historical_status"],
                                      "budget": {"historical": job["config"]["max_calls"],
-                                                "comparison_max_calls_per_arm": min(job["config"]["max_calls"], 2) if live else 0,
+                                                "comparison_max_calls_per_arm": min(job["config"].get("max_calls") or 2, 2) if live else 0,
                                                 "lookup_bytes": job["lookup_limits"]["max_result_bytes"]},
                                      "before": before, "after": after, "passed": passes})
         scores = {arm: self._metrics([row[arm] for row in rows]) for arm in ("before", "after")}

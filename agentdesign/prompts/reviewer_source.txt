@@ -1,4 +1,5 @@
 Review the full source against the draft. Ensure the draft is in target_lang (en = English, zh = Simplified Chinese) and check accuracy, omitted content, reference identity, terminology, register and formatting.
+Compare the complete draft with source. Return repair if the draft copies input fields or includes reference material as additional translated content, even if the translation of source itself is accurate.
 When the editor requires independent confirmation, choose the single most relevant tool before the verdict:
 - search_source_graph for world facts, relationships or unresolved identity. Use the entity name as written in the source.
 - get_evidence to open a known versioned ref from the selected evidence or a precise authorized source ref.

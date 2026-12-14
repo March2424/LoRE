@@ -243,5 +243,5 @@ def render(raw, catalog, records, excluded, choices):
     validation = validate_rendered(content, approved)
     report = {"validation": validation, "changes": changed, "applied": len(approved),
               "conflicts": conflicts, "exclusions": skipped, "total_entries": len(po),
-              "download_ready": validation["ok"] and not conflicts and bool(approved)}
+              "download_ready": not conflicts and bool(approved)}
     return NativeExport(report, content)

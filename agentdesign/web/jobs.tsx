@@ -5,6 +5,38 @@ import { type Locale, pick, useI18n } from "./i18n";
 import { Button, Empty, ErrorNote, Field, Grid, Head, Modal, Pager, Section, Status, label, tone, useAction } from "./ui";
 import { ContextGraph, evidenceCitation, type SourcePreview } from "./context-graph";
 
+type ExplanationEntry = { occurrence_id: string; source?: string; target: string; version?: number; draft?: boolean };
+
+export function ExplanationResult({ result }: { result: Job["results"][number] }) {
+  const { t, locale } = useI18n();
+  const records = (result.records ?? []) as ExplanationEntry[];
+  const drafts = (result.drafts ?? []) as ExplanationEntry[];
+  const entries = [...records, ...drafts];
+  const exclusions = (result.exclusions ?? []) as Array<{ occurrence_id: string }>;
+  const missing = Array.isArray(result.drafts) ? Math.max(0, exclusions.length - drafts.length) : exclusions.length;
+  const summary = typeof result.explanation === "string" ? result.explanation : "";
+  return <div className="panel">
+    <h4>{t("Why this translation?", "为什么这样翻译？")}</h4>
+    {summary && <div className="text-block chat-answer">{summary}</div>}
+    {missing > 0 && <p className="muted">{t(
+      `${missing} selected entries have no translation included in this explanation.`,
+      `${missing} 条选中条目未收录译文依据。可以重新提问，读取当前译文或已记录的待复核草稿。`)}</p>}
+    {drafts.length > 0 && <p className="muted">{t(`${drafts.length} explanations concern unapproved drafts.`, `其中 ${drafts.length} 条是未批准的草稿。`)}</p>}
+    {summary && typeof result.explained_entries === "number" && result.explained_entries < entries.length && <p className="muted">
+      {t(`The summary uses ${result.explained_entries} of ${entries.length} entries.`, `简要说明使用了 ${entries.length} 条中的 ${result.explained_entries} 条。`)}</p>}
+    {!summary && !entries.length && !missing && <p>{t("No translation history is available for this question.", "这次没有可解释的翻译记录。")}</p>}
+    {typeof result.explanation_error === "string" && <p className="muted">{t("Some entries could not be explained.", "部分条目未生成自然语言说明。")} {reasonText(result.explanation_error, locale)}</p>}
+    {!!entries.length && <details open={!summary}>
+      <summary>{t(`Source and translation (${entries.length})`, `原文与译文（${entries.length} 条）`)}</summary>
+      <div className="stack">{entries.map(entry => <div className="block stack" key={entry.occurrence_id}>
+        <div className="hint">{entry.draft ? t("Unapproved draft", "未批准草稿") : t(`Approved v${entry.version}`, `已批准 v${entry.version}`)}</div>
+        {entry.source && <div className="text-block">{entry.source}</div>}
+        <div className="text-block">{entry.target}</div>
+      </div>)}</div>
+    </details>}
+  </div>;
+}
+
 export type Composer = "command" | "selection" | "text";
 export function Compose({ mode, scope, project, selection, initialOperation, close, openJob }: {
   mode: Composer; scope: string; project?: Project; selection: Selection; initialOperation?: string;
@@ -54,7 +86,7 @@ export function Compose({ mode, scope, project, selection, initialOperation, clo
       </>}
       {mode !== "command" && <Field label={t("Extra Requirements (Optional)", "补充要求（可选）")}><textarea className="textarea" maxLength={5000}
         value={requirements} onChange={e => setRequirements(e.target.value)} /></Field>}
-      <Field label={t("Call Budget (Optional)", "调用上限（可选）")}><input className="input" type="number" name="budget" min="1" max="1000" /></Field>
+      <Field label={t("Call Limit (blank = unlimited)", "调用上限（留空为不限）")}><input className="input" type="number" name="budget" min="1" max="1000" /></Field>
       <div className="dialog__foot"><Button primary type="submit" disabled={action.busy || (mode === "selection" && !selection.ids.length)}>
         {mode === "text" ? t("Translate", "翻译文本") : t("Create Job", "创建任务")}
       </Button></div>
@@ -428,7 +460,8 @@ export function TranslationChecks({ source, target, terms }: { source: string; t
     [t("Edge spaces", "首尾空格一致"), whitespace(source) === whitespace(target) ? "" : t("Leading/trailing spaces differ", "首尾空格与原文不同")],
     ...(terms?.length ? [[t("Mandatory terms", "强制术语齐全"), missingTerms.length ? t(`Missing terms: ${missingTerms.join(", ")}`, `缺少强制术语 ${missingTerms.join("、")}`) : ""]] : []),
   ];
-  return <div className="check-strip" role="group" aria-label={t("Translation checks", "译文检查")}>{checks.map(([title, warning]) =>
+  return <div className="check-strip" role="group" aria-label={t("Translation checks", "译文检查")}>
+    <span className="hint">{t("Checks are advisory for human approval", "以下检查仅作提示，人工批准以你的译文为准")}</span>{checks.map(([title, warning]) =>
     <span className={`chk${warning ? " chk--warn" : ""}`} key={title}><span>{warning || title}</span></span>)}</div>;
 }
 
@@ -718,7 +751,7 @@ export function JobDetail({ id, refresh, changed, openJob, back, deliver, fileRe
     <Head title={job.graph_build ? t("Graph Build Job", "建图任务") : job.items.length ? t("Job Review & Details", "任务审校与详情") : t("Job Details", "任务详情")} sub={<>
       <span className="mono">J-{id.slice(0, 6)}</span> · <Status value={job.status} pill />
       {job.source_lang && job.target_lang && ` · ${langLabel(job.source_lang, locale)} → ${langLabel(job.target_lang, locale)}`}
-      {" · "}<span className="mono">{job.budget.reserved_or_spent} / {job.budget.limit_calls}</span> {t("calls", "次调用")}
+      {" · "}<span className="mono">{job.budget.reserved_or_spent} / {job.budget.limit_calls ?? t("unlimited", "不限")}</span> {t("calls", "次调用")}
       {job.bulk_id && ` · ${t("Batch", "批次")} ${job.bulk_id.slice(0, 6)}`}
     </>}>
       {onExit && <Button small ghost onClick={onExit}>{t("← Back", "← 返回上一页")}</Button>}
@@ -727,7 +760,7 @@ export function JobDetail({ id, refresh, changed, openJob, back, deliver, fileRe
       {can("pause") && <Button small ghost disabled={action.busy} onClick={() => void action.run(() => change("pause"))}>{t("Pause", "暂停")}</Button>}
       {can("resume") && <Button small onClick={() => setDialog("resume")}>{t("Resume", "继续")}</Button>}
       {jobRetry && <Button small onClick={() => showRetry(failedRows[0]?.occurrence_id)}>{t("Retry", "重试")}</Button>}
-      {can("accept_partial") && <Button small ghost onClick={() => setDialog("partial")}>{t("Accept Partial", "接受已完成")}</Button>}
+      {can("accept_partial") && <Button small ghost onClick={() => setDialog("partial")}>{t(`Deliver ${job.counts.passed} Passed Items`, `交付已通过的 ${job.counts.passed} 条`)}</Button>}
       {can("cancel") && <Button small ghost onClick={() => setDialog("cancel")}>{t("Cancel", "取消任务")}</Button>}
     </Head>
     <ErrorNote error={status.error || (!dialog && action.error)} />
@@ -763,7 +796,8 @@ export function JobDetail({ id, refresh, changed, openJob, back, deliver, fileRe
     </>}
     {!job.items.length && !job.graph_build && !reviewRequired && !terminal.has(job.status) && !job.blocked_by &&
       <Empty title={job.status === "paused" ? t("Job paused", "任务等待继续") : t("Preparing job", "任务正在准备")}>{t("Results will update here shortly.", "执行结果会在此更新。")}</Empty>}
-    {job.results.filter(result => ["explain", "propose_update"].includes(result.intent)).map((result, i) => <details open key={i}>
+    {job.results.filter(result => ["explain", "propose_update"].includes(result.intent)).map((result, i) => result.intent === "explain"
+      ? <ExplanationResult key={i} result={result} /> : <details open key={i}>
       <summary>{intentLabel(result.intent, locale)} {t("Result", "结果")}</summary>
       <pre className="text-block">{JSON.stringify(result, null, 2)}</pre>
     </details>)}
@@ -801,7 +835,9 @@ export function JobDetail({ id, refresh, changed, openJob, back, deliver, fileRe
     </Modal>}
     {(dialog === "cancel" || dialog === "partial") && <Modal title={dialog === "cancel" ? t("Cancel Job", "取消任务") : t("Accept Completed Items", "接受已完成部分")} close={close}>
       <ErrorNote error={action.error} />
-      <p>{dialog === "cancel" ? t("Remaining entries will not be processed after cancelling.", "取消后，本任务不会继续处理剩余条目。") : t("Items awaiting review, failed, or conflicted will be excluded; passed items proceed to delivery.", "待复核、失败和冲突条目会被排除，已通过条目继续执行交付步骤。")}</p>
+      <p>{dialog === "cancel" ? t("Remaining entries will not be processed after cancelling.", "取消后，本任务不会继续处理剩余条目。") : t(
+        `Deliver ${job.counts.passed} passed items and exclude the remaining ${job.counts.items - job.counts.passed} items from this job.`,
+        `本次交付 ${job.counts.passed} 条已通过译文，其余 ${job.counts.items - job.counts.passed} 条将从本任务中排除。`)}</p>
       <div className="dialog__foot"><Button ghost onClick={close}>{t("Back", "返回")}</Button>
         <Button primary disabled={action.busy} onClick={() => void action.run(async () => {
           await change(dialog === "cancel" ? "cancel" : "accept-partial"); close();

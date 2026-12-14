@@ -35,7 +35,7 @@ class JobModels:
             else:
                 spent = db.execute("SELECT COALESCE(SUM(units),0) FROM p2_calls WHERE job=?",
                                    (self.job_id,)).fetchone()[0]
-                if spent + reserve > self.config["max_calls"]:
+                if self.config.get("max_calls") is not None and spent + reserve > self.config["max_calls"]:
                     raise ModelFailure("call_budget_exhausted")
                 attempt = row["attempt"] + 1 if row else 0
                 db.execute("INSERT INTO p2_calls VALUES (?,?,?,?,?,?,?,NULL)",

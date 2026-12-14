@@ -19,6 +19,9 @@ import {
   AsciiOcean,
 } from "./ascii-ocean";
 
+// Toggle this flag to restore the maintenance pages and their navigation.
+const showMaintenance = false;
+
 const pages = {
   home: { en: "Workspace", zh: "工作台" },
   chat: { en: "Agent Chat", zh: "Agent 对话" },
@@ -39,6 +42,9 @@ function readRoute(): Route {
   const page = !rawPage ? "chat" : rawPage === "resources" ? "home" : rawPage;
   const job = page === "jobs" && /^[a-f0-9]{32}$/.test(detail || "") ? detail : undefined;
   const route: Route = { page: Object.hasOwn(pages, page) ? page as Page : "chat", job };
+  if (!showMaintenance && (route.page === "glossary" || route.page === "evolution")) {
+    route.page = "chat";
+  }
   if (page === "jobs" && (job || detail === "file-review")) {
     const query = new URLSearchParams(search);
     const projectId = query.get("project");
@@ -182,8 +188,10 @@ function App() {
         <nav aria-label={t("Workbench Navigation", "工作台导航")}>
           <div className="nav__label">{t("PROJECTS", "项目")}</div>
           {nav("home")}{nav("chat")}{nav("jobs")}{project && nav("knowledge")}{nav("models")}
-          <div className="nav__label">{t("MAINTENANCE", "维护")}</div>
-          {workspace.data?.naev && nav("glossary")}{nav("evolution")}
+          {showMaintenance && <>
+            <div className="nav__label">{t("MAINTENANCE", "维护")}</div>
+            {workspace.data?.naev && nav("glossary")}{nav("evolution")}
+          </>}
         </nav>
         <div className="rail__foot">
           <AsciiDock mode={asciiMode} paused={asciiPaused} onCycleMode={cycleAsciiMode} onTogglePause={toggleAsciiPause} />
@@ -204,7 +212,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="page">
+      <main className="page" tabIndex={0}>
         <ErrorNote error={workspace.error || catalog.error || detail.error} />
         {!workspace.data && !workspace.error && <Empty title={t("Connecting to workbench…", "正在连接工作台…")} />}
         {workspace.data && <>
@@ -237,9 +245,9 @@ function App() {
             onBack={navStack.length ? () => goBack("chat") : undefined} /> : <Empty title={t("Select an imported project first", "请先选择一个导入项目")} />)}
           {route.page === "models" && <Models key={scope || "workspace"} project={project} projects={projects}
             workspace={workspace.data} offline={workspace.data.offline} changed={changed} />}
-          {route.page === "glossary" && (workspace.data.naev ? <Glossary selected={scope === "naev" ? selection.ids : []}
+          {showMaintenance && route.page === "glossary" && (workspace.data.naev ? <Glossary selected={scope === "naev" ? selection.ids : []}
             openJob={openJob} refresh={refresh} changed={changed} /> : <Empty title={t("Naev snapshot is not loaded in this workspace", "此工作区未加载 Naev 快照")} />)}
-          {route.page === "evolution" && <Evolution offline={workspace.data.offline} naev={workspace.data.naev}
+          {showMaintenance && route.page === "evolution" && <Evolution offline={workspace.data.offline} naev={workspace.data.naev}
             scope={scope || undefined} refresh={refresh} changed={changed} openJob={openJob} />}
         </>}
       </main>

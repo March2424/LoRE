@@ -1,5 +1,5 @@
-# 数据接入
+# Data Ingestion
 
-## Flare 全量本地化文本 v0.2
+## Flare Full Localization Text v0.2
 
-固定快照、原始署名和处理后文件见 [Flare 数据目录](../data/flare/v0.2/README.md)。原始快照获取和转换命令见 [数据导入](../data/README.md#从原始快照重新导入)。
+See the [Flare data directory](../data/flare/v0.2/README.md) for the pinned snapshot, upstream attribution, and processed files. See [Data README](../data/README.md) for upstream snapshot import and conversion details.

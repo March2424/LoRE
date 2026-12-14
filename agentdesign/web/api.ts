@@ -105,7 +105,7 @@ export type Job = Omit<JobSummary, "title" | "intents"> & {
   clarification_resources?: Resource[]; resolved_targets?: string[];
   next_actions: string[]; policy_release_id: string; snapshots: { graph?: string; source_sha256?: string };
   artifacts: { type: string; url: string }[];
-  budget: { limit_calls: number; reserved_or_spent: number };
+  budget: { limit_calls: number | null; reserved_or_spent: number };
   counts: { items: number; passed: number; awaiting_review: number; exportable: number };
   graph_build: { batches: number; completed: { entities: number; relations: number; rejected: unknown[] }[] } | null;
 };
@@ -137,6 +137,11 @@ export const roleLabel = (role: keyof typeof roles, locale: Locale = getLocale()
   locale === "zh" ? roles[role] : rolesEn[role];
 
 const messages: Record<string, string> = {
+  translation_deleted: "译文已删除。",
+  translation_deletion_changed: "预览后译文或锁定状态发生了变化，请重新检查范围。",
+  translation_deletion_active_jobs: "此项目还有运行中、排队或已暂停的任务。请先完成或取消这些任务，再删除译文。",
+  translation_deletion_preview_required: "请先预览删除范围，再确认删除。",
+  invalid_translation_deletion_scope: "请选择整个项目或勾选具体条目。",
   // 通用与请求错误
   invalid_request: "请求参数或字段格式不符合要求。请检查表单中的必填项、数值范围或文件格式后重试。",
   operation_failed: "当前操作未能完成。请检查模型配置或项目状态后重试。",
@@ -217,7 +222,7 @@ const messages: Record<string, string> = {
   invalid_probe_reply: "模型返回了空内容或非预期的格式。请检查模型名称是否正确，并在「05 模型设置」中关闭模型思考后再测。",
   model_capability_not_confirmed: "模型未能按要求输出结构化 JSON（可能是接口格式选择不匹配或模型能力不足）。请尝试在 Chat Completions 与 Responses 间切换接口格式后再试。",
   pi_provider_error: "Pi 审校阶段调用模型服务失败。请到「05 模型设置」检查 reviewer 角色配置，确认连通后点击重试。",
-  call_budget_exhausted: "本任务已达到设定的模型调用上限（max_calls）。请在任务卡片调高调用预算后恢复，或接受当前已完成部分。",
+  call_budget_exhausted: "本任务已达到模型调用上限。请选中未完成条目新建任务，并在创建时提高调用上限；也可仅交付当前已通过的条目。",
   empty_response: "模型返回了空白响应（常见原因：思考耗尽了输出长度）。请到「05 模型设置」关闭思考或调大输出上限后重试。",
   unknown_provider_result: "上一次模型请求状态不明确（可能网络中断但服务端已扣费/处理）。如需继续，请先勾选「确认重复调用」后再重试。",
   unknown_provider_result_requires_confirmation: "前次模型调用结果未明，直接重试可能产生重复调用。请先确认提示弹窗后再点击重试。",
@@ -302,6 +307,11 @@ const messages: Record<string, string> = {
 };
 
 const messagesEn: Record<string, string> = {
+  translation_deleted: "The translation was deleted.",
+  translation_deletion_changed: "Translations or locks changed after the preview. Refresh the preview.",
+  translation_deletion_active_jobs: "This project has running, queued or paused jobs. Finish or cancel them before deleting translations.",
+  translation_deletion_preview_required: "Preview the deletion before confirming.",
+  invalid_translation_deletion_scope: "Choose the entire project or select specific entries.",
   invalid_request: "The request parameters or field format did not pass validation. Check required fields, ranges, or file formats and retry.",
   operation_failed: "The operation could not be completed. Check your model settings or project state and try again.",
   network_error: "Cannot reach the local LoRE server. Make sure run_api.py is still running (or refresh the page) and retry.",
@@ -375,7 +385,7 @@ const messagesEn: Record<string, string> = {
   invalid_probe_reply: "Model returned an empty or unexpected reply. Check the Model ID and disable thinking in '05 Models'.",
   model_capability_not_confirmed: "Model did not return valid structured JSON. Try switching between Chat Completions and Responses format.",
   pi_provider_error: "Pi Reviewer model call failed. Check the reviewer profile in '05 Models' and retry.",
-  call_budget_exhausted: "Reached max_calls budget for this job. Increase budget or accept completed items.",
+  call_budget_exhausted: "Call limit reached. Create a new job for unfinished items with a higher limit, or deliver the passed items.",
   empty_response: "Model returned an empty response (often caused by reasoning tokens exhausting output length). Disable thinking in '05 Models' and retry.",
   unknown_provider_result: "Previous model call status is uncertain. Confirm duplicate call permission before retrying.",
   unknown_provider_result_requires_confirmation: "Previous call outcome is uncertain. Check the confirmation box before retrying.",

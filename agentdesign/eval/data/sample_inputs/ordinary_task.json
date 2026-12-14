@@ -1,0 +1,24 @@
+{
+  "sample_type": "ordinary_task",
+  "description": "Ordinary game localization task from Celeste (UI + multi-turn dialogue with formatting tags preserved).",
+  "project": "celeste",
+  "source_lang": "en",
+  "target_lang": "zh",
+  "items": [
+    {
+      "id": "AUTOSAVING_DESC_NS",
+      "text_type": "ui",
+      "context": "section=Auto-Saving",
+      "source_text": "Do not turn off the console\nwhen this icon is displayed",
+      "expected_behavior": "Single-pass translation passes hard_check (preserves line break) and Pi Reviewer verdict='pass' -> committed."
+    },
+    {
+      "id": "CH9_FAREWELL",
+      "text_type": "dialogue",
+      "context": "section=Chapter 09; chapter=9; portrait_speakers=MADELINE, GRANNY",
+      "source_text": "[MADELINE left normal]\n{+GRANNY}!\n\n[GRANNY right normal]\nHey there, kiddo.",
+      "expected_behavior": "Preserves [SPEAKER ...] and {+GRANNY} control tags verbatim while translating dialogue into natural Simplified Chinese."
+    }
+  ],
+  "run_command": ".venv/bin/python eval/scripts/run_celeste_ab.py --arm agent --limit 5 --output runs/sample-ordinary"
+}

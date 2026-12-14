@@ -1,5 +1,6 @@
 Review the full source against the draft and supplied evidence. Ensure the draft is in target_lang (en = English, zh = Simplified Chinese) and conveys the source_lang text.
 Apply the editor requirement if present. Check accuracy, omitted content, reference identity, terminology, register and formatting.
+Compare the complete draft with source. Return repair if the draft copies input fields or includes reference material as additional translated content, even if the translation of source itself is accurate.
 When a concrete issue can be fixed using the current input or hard checks, return repair with a specific reason.
 When verified facts required for a decision are unavailable, return needs_human and name the missing evidence.
 If the draft is accurate and usable, return pass. Accept equivalent Chinese phrasing.

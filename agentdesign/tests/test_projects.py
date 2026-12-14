@@ -42,6 +42,162 @@ class ProjectTests(unittest.TestCase):
             sleep(.1)
         self.fail(job)
 
+    def test_translation_budget_defaults_to_unlimited_and_preserves_explicit_limit(self):
+        with TemporaryDirectory() as path, TestClient(create_app(Path(path), offline=True, projects_only=True)) as client:
+            def post(url, key, **kwargs):
+                response = client.post(url, headers={"Idempotency-Key": key}, **kwargs)
+                self.assertTrue(response.is_success, response.text)
+                return response.json()
+
+            project = post("/projects", "budget-project", json={
+                "name": "25 rows", "source_lang": "en", "target_lang": "zh",
+            })
+            route = "/projects/" + project["project_id"]
+            content = "id,source_text\n" + "".join(f"{i},Source {i}\n" for i in range(25))
+            post(route + "/imports?filename=rows.csv", "import", content=content.encode())
+            build = post(route + "/graph/build", "graph", json={"extract": False})
+            self.run_until(client, build["job_id"], "completed")
+            resources = client.get(route + "/resources?limit=64").json()["resources"]
+            for row in resources:
+                client.app.state.workbench.fixture[row["occurrence_id"]] = {
+                    "selector": '{"selected_ids":[],"rationale":"fixture"}',
+                    "translator": "译文",
+                    "reviewer": [{"verdict": "pass", "reason": "fixture"}],
+                }
+            payload = {"selection": {"project": project["project_id"]},
+                       "targets": [row["occurrence_id"] for row in resources], "intents": ["translate"]}
+            created = post("/jobs", "automatic", json=payload)
+            job = self.run_until(client, created["job_id"], "completed")
+            self.assertEqual(job["counts"]["passed"], 25)
+            self.assertGreater(job["budget"]["reserved_or_spent"], 24)
+            self.assertIsNone(job["budget"]["limit_calls"])
+
+            limited = post("/jobs", "explicit", json={**payload, "max_calls": 1})
+            job = self.run_until(client, limited["job_id"], "awaiting_review")
+            self.assertEqual(job["budget"]["limit_calls"], 1)
+            self.assertLess(job["counts"]["passed"], 25)
+
+    def test_human_approval_recovers_excluded_drafts_and_updates_delivery(self):
+        with TemporaryDirectory() as path, TestClient(create_app(Path(path), offline=True, projects_only=True)) as client:
+            def post(url, key, **kwargs):
+                response = client.post(url, headers={"Idempotency-Key": key}, **kwargs)
+                self.assertTrue(response.is_success, response.text)
+                return response.json()
+
+            project = post("/projects", "project", json={
+                "name": "Review recovery", "source_lang": "en", "target_lang": "zh",
+            })
+            route = "/projects/" + project["project_id"]
+            post(route + "/imports?filename=review.csv", "import", content=b"id,source_text\na,Open\nb,Use {name}\nc,Close\n")
+            build = post(route + "/graph/build", "graph", json={"extract": False})
+            self.run_until(client, build["job_id"], "completed")
+            resources = client.get(route + "/resources").json()["resources"]
+            ids = {row["key"]: row["occurrence_id"] for row in resources}
+            term = post(route + "/memory/drafts", "term", json={"kind": "term", "occurrence_id": ids["b"],
+                "source_version": 1, "quote": "Use", "source": "Use", "target": "使用术语", "mandatory": True})
+            post(route + f"/memory/{term['record_id']}/{term['version']}/approve", "approve-term",
+                 json={"reason": "terminology"})
+            for key, target in (("a", "打开"), ("b", "使用"), ("c", "关闭")):
+                client.app.state.workbench.fixture[ids[key]] = {
+                    "selector": '{"selected_ids":[],"rationale":"fixture"}', "translator": target,
+                    "reviewer": [{"verdict": "pass" if key == "a" else "needs_human", "reason": "fixture"}],
+                }
+            created = post("/jobs", "translate", json={"selection": {"project": project["project_id"]},
+                "targets": list(ids.values()), "intents": ["translate", "export"]})
+            job_id = created["job_id"]
+            job = self.run_until(client, job_id, "awaiting_review")
+            self.assertEqual(job["counts"]["passed"], 1)
+            items = {row["occurrence_id"]: row for row in job["items"]}
+            bad = items[ids["b"]]
+            good = items[ids["c"]]
+            def approval(item, target):
+                return {"target": target, "expected_version": item["expected_version"],
+                        "expected_draft_hash": item["draft_hash"]}
+            # The same per-item API is used by individual and bulk approval in the UI.
+            post(good["evidence_url"].replace("/evidence", "/approve"), "approve-good",
+                 json=approval(good, "关闭"))
+            self.assertEqual(client.get(f"/jobs/{job_id}").json()["counts"]["passed"], 2)
+            post(f"/jobs/{job_id}/accept-partial", "partial")
+            job = self.run_until(client, job_id, "partial")
+            bad = next(item for item in job["items"] if item["occurrence_id"] == ids["b"])
+            self.assertEqual(bad["status"], "excluded")
+            self.assertIn("review_item", bad["next_actions"])
+            resource = next(row for row in client.get(route + "/resources").json()["resources"]
+                            if row["occurrence_id"] == ids["b"])
+            self.assertEqual(resource["translation_status"], "awaiting_review")
+            url = bad["evidence_url"].replace("/evidence", "/approve")
+            payload = approval(bad, "使用")
+            accepted = post(url, "recovered", json=payload)
+            self.assertEqual(post(url, "recovered", json=payload), accepted)
+            final = client.get(f"/jobs/{job_id}").json()
+            self.assertEqual(final["counts"]["passed"], 3)
+            self.assertEqual(final["status"], "completed")
+            export = client.get(f"/jobs/{job_id}/files/export.json").json()
+            self.assertEqual(len(export["records"]), 3)
+            self.assertEqual(next(row["target"] for row in export["records"] if row["occurrence_id"] == ids["b"]), "使用")
+            imported = client.get(route + "/imports").json()["imports"][0]
+            delivered = client.get(route + f"/imports/{imported['import_id']}/export")
+            self.assertEqual(delivered.status_code, 200)
+            self.assertIn("使用", delivered.content.decode())
+            with closing(client.app.state.workbench.open()) as repo:
+                events = repo.audit(job_id, "human_approval", ids["b"], lane=f"0:{ids['b']}")
+                self.assertIn("Placeholder or tag set differs from source", events[-1]["warnings"])
+                self.assertTrue(any("Mandatory term missing" in warning for warning in events[-1]["warnings"]))
+
+            # Human edits in a subsequent review step also become saved, exportable versions.
+            followup = post("/jobs", "followup", json={"selection": {"project": project["project_id"]},
+                "targets": [ids["b"]], "intents": ["translate", "review", "export"]})
+            followup_id = followup["job_id"]
+            first = self.run_until(client, followup_id, "awaiting_review")["items"][0]
+            post(first["evidence_url"].replace("/evidence", "/approve"), "first-approval",
+                 json=approval(first, "人工初稿"))
+            review = self.run_until(client, followup_id, "awaiting_review")
+            second = next(item for item in review["items"] if item["step"] == 1)
+            post(second["evidence_url"].replace("/evidence", "/approve"), "review-approval",
+                 json=approval(second, "人工终稿"))
+            self.run_until(client, followup_id, "completed")
+            exported = client.get(f"/jobs/{followup_id}/files/export.json").json()
+            self.assertEqual(exported["records"][0]["target"], "人工终稿")
+
+    def test_human_approved_po_downloads_with_format_warnings(self):
+        with TemporaryDirectory() as path, TestClient(create_app(Path(path), offline=True, projects_only=True)) as client:
+            def post(url, key, **kwargs):
+                response = client.post(url, headers={"Idempotency-Key": key}, **kwargs)
+                self.assertTrue(response.is_success, response.text)
+                return response.json()
+
+            project = post("/projects", "project", json={
+                "name": "Human PO approval", "source_lang": "en", "target_lang": "zh",
+            })
+            route = "/projects/" + project["project_id"]
+            content = PO.replace(b'msgid "Open"', b'msgid "Open %s"').replace('已有译文'.encode(), b'')
+            imported = post(route + "/imports?filename=human.po", "import", content=content)
+            build = post(route + "/graph/build", "graph", json={"extract": False})
+            self.run_until(client, build["job_id"], "completed")
+            resource = client.get(route + "/resources").json()["resources"][0]
+            client.app.state.workbench.fixture[resource["occurrence_id"]] = {
+                "selector": '{"selected_ids":[],"rationale":"fixture"}', "translator": "打开",
+                "reviewer": [{"verdict": "needs_human", "reason": "format mismatch"}],
+            }
+            created = post("/jobs", "translate", json={"selection": {"project": project["project_id"]},
+                "targets": [resource["occurrence_id"]], "intents": ["translate", "export"]})
+            job = self.run_until(client, created["job_id"], "awaiting_review")
+            item, = job["items"]
+            post(item["evidence_url"].replace("/evidence", "/approve"), "approve", json={
+                "target": "人工确认的译文", "expected_version": item["expected_version"],
+                "expected_draft_hash": item["draft_hash"],
+            })
+            self.run_until(client, created["job_id"], "completed")
+            export_url = route + f"/imports/{imported['import_id']}/export"
+            with patch("workbench.project_files.validate_rendered", return_value={
+                    "ok": False, "level": "gettext", "reason": "format_warning"}):
+                report = client.get(export_url + "/report").json()
+                self.assertFalse(report["validation"]["ok"])
+                self.assertEqual(report["translated"], 1)
+                downloaded = client.get(export_url)
+            self.assertEqual(downloaded.status_code, 200)
+            self.assertIn('msgstr "人工确认的译文"', downloaded.content.decode())
+
     def test_project_import_graph_cross_job_tm_export_and_invalidation(self):
         with TemporaryDirectory() as path, TestClient(create_app(Path(path), offline=True, projects_only=True)) as client:
             app = client.app.state.workbench
@@ -324,6 +480,24 @@ class ProjectTests(unittest.TestCase):
             self.assertTrue(ask_data["offline"])
             self.assertIn("饮用灵药。", ask_data["answer"])
             self.assertIsInstance(ask_data["citations"], list)
+
+            app.fixture[rows["line_2"]] = {
+                "selector": '{"selected_ids":[],"rationale":"fixture"}',
+                "translator": "开门。",
+                "reviewer": [{"verdict": "needs_human", "reason": "需确认 Gate 的项目译名"}],
+            }
+            draft_job = post("/jobs", "tr-draft", json={"selection": {"project": project["project_id"]},
+                             "targets": [rows["line_2"]], "intents": ["translate"]})
+            self.run_until(client, draft_job["job_id"], "awaiting_review")
+            explain = post("/jobs", "explain-inspect", json={"selection": {"project": project["project_id"]},
+                           "targets": list(rows.values()), "intents": ["explain"], "text": "为什么这样翻译？"})
+            report = self.run_until(client, explain["job_id"], "completed")["results"][0]
+            approved, = report["records"]
+            draft, = report["drafts"]
+            self.assertEqual((approved["source"], approved["target"]), ("Drink Elixir.", "饮用灵药。"))
+            self.assertEqual((draft["draft"], draft["target"], draft["origin_job"]), (True, "开门。", draft_job["job_id"]))
+            self.assertEqual(draft["reviews"][0]["reason"], "需确认 Gate 的项目译名")
+            self.assertEqual(report["exclusions"], [{"occurrence_id": rows["line_2"], "reason": "no_approved_translation"}])
 
     def test_partial_graph_build_incremental_visibility_and_direct_api_key(self):
         from workbench.models import Responses

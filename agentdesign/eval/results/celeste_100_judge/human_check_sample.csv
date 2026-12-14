@@ -1,0 +1,1436 @@
+sample_no,id,text_type,arm_blind_id,source_text,translation,llm_judge_pass,llm_judge_score,llm_judge_leakage,llm_judge_reason,human_pass,human_notes
+1,CH5_BSIDE_THEO_A,dialogue,agent:CH5_BSIDE_THEO_A,"[THEO left excited]
+It's the temple remix, featuring your boy {+MIXMASTER_THEO}!","[THEO left excited]
+这是寺庙的混音版，有你的男孩{+MIXMASTER_THEO}！",0,2,none,"Speaker tag left untranslated in English, violating format/language preservation.",1,
+2,CH2_THEO_A,dialogue,baseline:CH2_THEO_A,"[THEO left normal]
+Climbing up here was tough,{n}but totally worth it.
+
+[THEO left excited]
+Just look at these ruins!
+I took so many great pics, wanna see?
+
+[MADELINE right sad]
+Oh... [MADELINE right normal]sure.
+
+{trigger 0 Maddy walks to Theo}
+
+[MADELINE right normal]
+{+ theo}, these are great!
+
+[THEO left thinking]
+Maybe I'll finally hit a thousand followers with these.
+
+{trigger 1 Theo puts away phone}
+
+[THEO left normal]
+Oh! We need to formally commemorate this occasion...
+
+[THEO left excited]
+Take a selfie with me!
+
+[MADELINE right distracted]
+Uhh... I don't know if that's such a good idea right now...
+
+[THEO left normal]
+Come on, it's easy. Like this!
+
+{trigger 2 Theo takes a selfie with Maddy by surprise}
+
+[MADELINE right upset]
+...","[THEO 左边正常]
+爬到这里很难，{n}但绝对值得。
+
+[THEO 左边兴奋]
+看看这些废墟！
+我拍了很多很棒的照片，想看看吗？
+
+[MADELINE 右边悲伤]
+哦... [MADELINE 右边正常]好啊。
+
+{触发 0 Maddy 走向 Theo}
+
+[MADELINE 右边正常]
+{+ theo}，这些很棒！
+
+[THEO 左边思考]
+也许我终于能通过这些照片达到一千个关注者。
+
+{触发 1 Theo 收起手机}
+
+[THEO 左边正常]
+哦！我们需要正式纪念这个场合...
+
+[THEO 左边兴奋]
+和我自拍一张！
+
+[MADELINE 右边分心]
+呃... 我不确定现在这样做是不是个好主意...
+
+[THEO 左边正常]
+来吧，很简单。像这样！
+
+{触发 2 Theo 出其不意地和 Maddy 自拍}
+
+[MADELINE 右边生气]
+...",0,2,format_leak,"Incorrectly translated the [SPEAKER ...] and {trigger ...} tags into Chinese, breaking format preservation.",,
+3,EP_PIE_DISAPPOINTED,ui,agent:EP_PIE_DISAPPOINTED,"[THEO left wtf]
+I guess this is technically a pie...
+
+[OSHIRO left worried]
+Is this some kind of joke, {+MS_MADELINE}?
+
+[GRANNY left normal]
+Strawberry pies are supposed to{n}have strawberries in them, dear.","[THEO left wtf]
+我想这从技术上说是一个派...
+
+[OSHIRO left worried]
+这是某种玩笑吗，{+MS_MADELINE}？
+
+[GRANNY left normal]
+草莓派应该{n}有草莓在里面，亲爱的。",1,4,none,Accurate translation with tags preserved; minor stiffness in '从技术上说' but usable.,1,
+4,CH7_ASCEND_3,dialogue,baseline:CH7_ASCEND_3,"[MADELINE left distracted]
+I hope {+MROSHIRO} is okay.
+
+[BADELINE right angry]
+Why? He treated you like garbage.
+
+[MADELINE left sad]
+Yeah, but I still care about him.
+
+[MADELINE left upset]
+And you didn't have to snap at him like you did.
+
+[BADELINE right angry]
+Whatever.
+
+[MADELINE left sad]
+I mean it. You're way too aggressive.
+
+[BADELINE right angry]
+Well {~}you{/~} put too much energy into bad{n}people who will just end up hurting you.
+
+[MADELINE left distracted]
+{+MROSHIRO} isn't a bad person...
+
+[BADELINE right yell]
+He transformed into a {*}monster!{/*}
+He tried to {*}hurt{/*} you!
+
+[BADELINE right worriedAlt]
+And now you're defending him?
+
+[MADELINE left distracted]
+I'm not defending him...
+
+[MADELINE left sad]
+I'm on your side here.{n}I'm mad at him too.
+I might still be in that hotel{n}if you hadn't forced the issue.
+
+[MADELINE left distracted]
+...but I still hope he's alright.
+
+[BADELINE right worried]
+...
+
+[BADELINE right worriedAlt]
+Okay...
+...I'm sorry...
+
+[BADELINE right worried]
+...for snapping at {+MROSHIRO}.
+
+[MADELINE left distracted]
+Thanks.
+
+[MADELINE left sad]
+It's in the past now.","[MADELINE 左边分心]
+我希望{+MROSHIRO}还好。
+
+[BADELINE 右边愤怒]
+为什么？他把你当垃圾一样对待。
+
+[MADELINE 左边悲伤]
+是啊，但我还是关心他。
+
+[MADELINE 左边不安]
+而且你没有必要像那样对他发火。
+
+[BADELINE 右边愤怒]
+随便你。
+
+[MADELINE 左边悲伤]
+我是认真的。你太咄咄逼人了。
+
+[BADELINE 右边愤怒]
+好吧{~}你{/~}把太多精力放在那些{+n}会最终伤害你的坏人身上。
+
+[MADELINE 左边分心]
+{+MROSHIRO}不是坏人...
+
+[BADELINE 右边大喊]
+他变成了{*}怪物！{/*}
+他试图{*}伤害{/*}你！
+
+[BADELINE 右边担忧Alt]
+现在你却在为他辩护？
+
+[MADELINE 左边分心]
+我不是在为他辩护...
+
+[MADELINE 左边悲伤]
+我是在这边支持你。{n}我也很生他的气。
+如果当时你没有逼迫的话，{+n}我可能还在那家旅馆里。
+
+[MADELINE 左边分心]
+...但我还是希望他没事。
+
+[BADELINE 右边担忧]
+...
+
+[BADELINE 右边担忧Alt]
+好吧...
+...对不起...
+
+[BADELINE 右边担忧]
+...对{+MROSHIRO}发火。
+
+[MADELINE 左边分心]
+谢谢。
+
+[MADELINE 左边悲伤]
+现在一切都过去了。",0,2,none,"Speaker tags/portrait cues are incorrectly translated and a placeholder is corrupted ({n} became {+n}), breaking format preservation.",,
+5,CH7_HEIGHT_5,narrative,agent:CH7_HEIGHT_5,{X} M,{X} M,0,2,none,"Leaves 'M' untranslated instead of converting to Chinese '米', failing to localize the unit.",1,
+6,APP_OLDLADY_C,ui,baseline:APP_OLDLADY_C,"[GRANNY right normal]
+Where's that other {+PART_OF_YOU}?
+
+[MADELINE left sad]
+I don't know... I expected her to show up by now.
+
+[MADELINE left distracted]
+Maybe I've changed, and{n}she's not {+PART_OF_ME} anymore.
+
+[GRANNY right normal]
+Or maybe you've grown together.
+Maybe it's not so easy for the{n}{+MOUNTAIN} to separate you now.
+I'd wager she's still with you, in some form.
+
+[MADELINE left normal]
+I like that theory better.
+
+[MADELINE left distracted]
+I still wish I could talk to her though.","[GRANNY 右侧正常]
+那个其他的{+PART_OF_YOU}在哪里？
+
+[MADELINE 左侧悲伤]
+我不知道……我本以为她现在就会出现。
+
+[MADELINE 左侧分心]
+也许我已经改变了，而{n}她不再是{+PART_OF_ME}了。
+
+[GRANNY 右侧正常]
+或者你们已经一起成长了。
+也许现在{n}{+MOUNTAIN}不太容易将你们分开了。
+我敢打赌她仍然以某种形式和你在一起。
+
+[MADELINE 左侧正常]
+我更喜欢这个理论。
+
+[MADELINE 左侧分心]
+不过我仍然希望能和她谈谈。",0,2,none,"Speaker/portrait tags were translated into Chinese (e.g.,『GRANNY 右侧正常』), breaking the required format preservation.",,
+7,TUTORIAL_DREAMJUMP,tutorial,agent:TUTORIAL_DREAMJUMP,JUMP,"跳跃  
+-按住跳跃键{n}  
+-斜向地面冲刺{n}  
+-立即再次跳跃并按住前进方向{n}  
+-{~}你做到了！{/~}{n}  
+-(真棒)",0,2,evidence_leak,Candidate 1 adds extensive tutorial instructions not present in the source text 'JUMP'.,0,
+8,CH6_THEO_SAY_THANKYOU,dialogue,baseline:CH6_THEO_SAY_THANKYOU,"[MADELINE right distracted]
+Thank you, {+THEO}.
+...for believing in me back there, I mean.
+
+[THEO left wtf]
+Believing in you was the easy part.
+
+[THEO left thinking]
+I wish I could've helped.
+
+[THEO left wtf]
+I was pretty useless, stuck in that thing.
+
+[MADELINE right sad]
+You actually helped a lot.
+
+[MADELINE right distracted]
+Honestly, I couldn't have made it without your support.","[MADELINE右顾左盼]  
+谢谢你，{+THEO}。  
+……是说之前相信我。  
+
+[THEO左惊讶]  
+相信你才是容易的部分。  
+
+[THEO左思考]  
+我希望我能帮上忙。  
+
+[THEO左惊讶]  
+我其实挺没用的，被困在那个东西里。  
+
+[MADELINE右悲伤]  
+你其实帮了我很多。  
+
+[MADELINE右顾左盼]  
+说实话，没有你的支持，我根本不可能做到。",0,2,none,"Speaker tags are translated into Chinese rather than preserved as required tags (e.g., [MADELINE right distracted] still English in source), and some phrasing changes ('back there' omitted) with awkward rendering.",0,
+9,POEM_TFR,collectible_text,agent:POEM_TFR,Center of the earth,"地球的中心……这就是吗？  
+这就是所有这一切的中心吗？  
+如此空旷……又如此辽阔……  
+但不知为何，却有种怀旧的感觉。  
+而且平静。",0,1,evidence_leak,"Adds extensive invented poetic text not present in the source, constituting hallucination/evidence leakage.",0,
+10,CH3_OSHIRO_SUITE,dialogue,baseline:CH3_OSHIRO_SUITE,"{anchor bottom}
+[OSHIRO left normal]
+Here we are, our award-winning presidential suite!
+
+[OSHIRO left worried]
+Truly, it is the very definition of rustic luxury.
+
+[OSHIRO left normal]
+I'll stand back and allow you to soak in the majesty.
+I understand it can be a lot to handle.
+
+{trigger 3 Madeline walks around the room and looks around}
+
+[OSHIRO right nervous]
+So? What do you think?
+
+[MADELINE left sad]
+It's... uh, it's beautiful.
+The furniture looks expensive...
+
+[MADELINE left distracted]
+It's very... spacious.
+
+[MADELINE left sad]
+The colors are elegant.
+
+[MADELINE left normal]
+I can tell you put a lot of work into it.
+
+[OSHIRO right worried]
+{*}I knew it would impress you!{/*}
+
+[MADELINE left sad]
+Yeah.
+
+[MADELINE left distracted]
+...
+So, can I get on the roof from here?
+
+[OSHIRO right sideworried]
+{+thought}You imbecile, you're losing her!{+endthought}
+
+[OSHIRO right nervous]
+Oh err, I almost forgot to mention...
+Valued guests such as yourself stay in{n}our finest accommodations at half price!
+
+[MADELINE left sad]
+I... don't want to stay.
+
+{trigger 0 Badeline appears in the mirror}
+
+[OSHIRO right serious]
+Please, {+MS_MADELINE}.
+Please stay.
+
+[MADELINE left upset]
+{+mroshiro}, I've already been sidetracked too long...
+
+{trigger 1 Badeline escapes the mirror}
+
+[BADELINE right normal]
+{+MADELINE}, sweetie, forget this loser.
+
+[OSHIRO left serious]
+Loser? {silent_trigger 6}
+
+[BADELINE right upset]
+You're in denial, old man.
+This resort is a {*}{!}dump{/!}{/*}{0.3}.
+
+[BADELINE right yell]
+No one would {*}{!}ever{/!}{/*} want to stay here.
+
+[BADELINE right scoff]
+Someone had to say it.
+
+{trigger 4 Madeline steps closer to Oshiro}
+
+[MADELINE left sad]
+She doesn't mean that.
+
+[OSHIRO right serious]
+I...
+
+[OSHIRO right lostcontrol]
+I'm very busy.
+Please leave, {+MS_MADELINE}. {silent_trigger 5 Madeline jumps back}
+
+[BADELINE right upset]
+Come on {~}{+MS_MADELINE}{/~}, you heard the man.
+
+{trigger 2 Badeline blasts a hole in the ceiling}
+
+[BADELINE left normal]
+Where would you be without me?","{anchor bottom}
+[OSHIRO 左侧正常]
+我们到了，获奖的总统套房！
+
+[OSHIRO 左侧担心]
+确实，它就是乡村奢华的典范。
+
+[OSHIRO 左侧正常]
+我退后一步，让你好好欣赏这壮丽的景色。
+我知道这可能让你难以接受。
+
+{触发 3 Madeline 在房间里走动并四处张望}
+
+[OSHIRO 右侧紧张]
+所以呢？你觉得怎么样？
+
+[MADELINE 左侧悲伤]
+它……呃，它很美。
+家具看起来很昂贵……
+
+[MADELINE 左侧分心]
+它非常……宽敞。
+
+[MADELINE 左侧悲伤]
+颜色很优雅。
+
+[MADELINE 左侧正常]
+我可以告诉你，你花了很多心思。
+
+[OSHIRO 右侧担心]
+{*}我知道它会让你印象深刻！{/*}
+
+[MADELINE 左侧悲伤]
+是啊。
+
+[MADELINE 左侧分心]
+……那我能不能从这里上屋顶？
+
+[OSHIRO 右侧侧边担心]
+{+thought}你这个傻瓜，你正在失去她！{+endthought}
+
+[OSHIRO 右侧紧张]
+哦，差点忘了告诉你……
+像您这样尊贵的客人，可以以半价入住我们最好的住宿！
+
+[MADELINE 左侧悲伤]
+我……不想住在这里。
+
+{触发 0 Badeline 出现在镜子中}
+
+[OSHIRO 右侧严肃]
+请，{+MS_MADELINE}。
+请留下。
+
+[MADELINE 左侧生气]
+{+mroshiro}，我已经分心太久……
+
+{触发 1 Badeline 逃离镜子}
+
+[BADELINE 右侧正常]
+{+MADELINE}，亲爱的，忘了这个失败者吧。
+
+[OSHIRO 左侧严肃]
+失败者？{silent_trigger 6}
+
+[BADELINE 右侧生气]
+你在否认，老头。
+这个度假村是个 {*}{!}垃圾场{/!}{/*}{0.3}。
+
+[BADELINE 右侧大喊]
+没人会 {*}{!} ever{/!}{/*} 想住在这里。
+
+[BADELINE 右侧嗤笑]
+总得有人说出来。
+
+{触发 4 Madeline 走近 Oshiro}
+
+[MADELINE 左侧悲伤]
+她不是这个意思。
+
+[OSHIRO 右侧严肃]
+我……
+
+[OSHIRO 右侧失控]
+我非常忙。
+请离开，{+MS_MADELINE}。 {silent_trigger 5 Madeline 后退}
+
+[BADELINE 右侧生气]
+来吧 {~}{+MS_MADELINE}{/~}，你都听见了那家伙的话。
+
+{触发 2 Badeline 在天花板上炸出一个洞}
+
+[BADELINE 左侧正常]
+没有我，你在哪里？",0,2,none,"Translates non-dialogue tags (speaker labels, trigger commands) into Chinese, breaking format preservation required for game logic.",,
+11,CH6_THEO_SAY_TIPS,dialogue,agent:CH6_THEO_SAY_TIPS,"[MADELINE right normal]
+What else did you learn from your grandpa?
+
+[THEO left excited]
+So much stuff!
+
+[THEO left normal]
+Actually, he was the one who{n}told me about {+CELESTE_MOUNTAIN}.
+He always said that this place changed his life.
+
+[THEO left thinking]
+After I quit my job in Seattle,{n}I realized how close I was to it.
+I felt like he was telling me to come here.
+
+[THEO left wtf]
+Grandpa said that the {+MOUNTAIN} was {~}""special.""{/~}
+
+[MADELINE right sad]
+Do you think he went through the temple like us?
+
+[MADELINE right normal]
+Do you think he understood{n}the power of the {+MOUNTAIN}?
+
+[THEO left thinking]
+He never talked about what happened here.
+
+[MADELINE right distracted]
+I doubt your grandpa was as messed up as me...
+
+[MADELINE right sad]
+His experience was probably less... violent.
+
+[THEO left wtf]
+He found the {+MOUNTAIN} before I was born.
+I don't know what he was like before that.
+
+[THEO left serious]
+I wonder what he learned about himself here...","[MADELINE right normal]
+你从你爷爷那儿还学到了什么？
+
+[THEO left excited]
+好多东西！
+
+[THEO left normal]
+事实上，是他告诉我的{n}关于{+CELESTE_MOUNTAIN}的事情。
+他一直说这个地方改变了他的人生。
+
+[THEO left thinking]
+在我从西雅图辞职后，{n}我意识到我离这里有多近。
+我感觉他是在让我来这里。
+
+[THEO left wtf]
+爷爷说那座{+MOUNTAIN}是{~}""特别。""{/~}
+
+[MADELINE right sad]
+你觉得他像我们一样经历过寺庙吗？
+
+[MADELINE right normal]
+你觉得他明白{n}这座{+MOUNTAIN}的力量吗？
+
+[THEO left thinking]
+他从未提起过在这里发生的事情。
+
+[MADELINE right distracted]
+我怀疑你爷爷没我那么糟糕...
+
+[MADELINE right sad]
+他的经历可能没那么...暴力。
+
+[THEO left wtf]
+他在我还未出生前就找到了{+MOUNTAIN}。
+我不知道那之前他是怎样的。
+
+[THEO left serious]
+我想知道他在那里学到了关于自己的什么...",1,4,none,Accurate natural Chinese with all tags preserved; minor stiffness in phrasing like '是他告诉我的{n}关于...的事情' but fully usable.,,
+12,CH6_THEO_ASK_WHY,dialogue,baseline:CH6_THEO_ASK_WHY,"[MADELINE right distracted]
+Your sister sounds great. I really remind you of her?","[MADELINE右顾左盼]  
+你姐姐听起来很棒。我真的很像她吗？",1,4,none,Accurate Simplified Chinese with the speaker tag localized to Chinese and line break preserved; minor stiffness but usable.,0,
+13,CH6_THEO_ASK_THANKYOU,dialogue,agent:CH6_THEO_ASK_THANKYOU,"[MADELINE right distracted]
+Thank you, for believing in me back there.","[MADELINE right distracted]
+谢谢，相信我之前。",0,2,none,Tag left untranslated and Chinese phrasing semantically awkward ('谢谢，相信我之前' misrepresents 'thank you for believing in me back there').,1,
+14,CHECKPOINT_7_2,checkpoint_name,baseline:CHECKPOINT_7_2,1500 M,1500 米,1,5,none,Accurately translates 'M' to the standard Chinese unit '米' with correct formatting.,1,
+15,CH9_FAREWELL,dialogue,agent:CH9_FAREWELL,"[MADELINE left normal]
+{+GRANNY}!
+
+[GRANNY right normal]
+Hey there, kiddo.
+
+[MADELINE left normal]
+It's so great to see you.
+I didn't know what to do without you.
+
+[MADELINE left sad]
+...
+But you aren't real...
+
+[MADELINE left sadder]
+This is just a dream.
+
+[GRANNY right normal]
+So what?
+That didn't stop you from coming all this way.
+You finally found me, and {~}now{/~}{n}you care that it's just a dream?
+
+[GRANNY right mock]
+Quit making excuses and{n}say what you need to say.
+
+[MADELINE left sad]
+...
+
+[MADELINE left distracted]
+I'm sorry that I didn't come to your funeral.
+
+[MADELINE left sadder]
+I couldn't do it... I just shut down.
+
+{silent_trigger 0 laugh}
+
+[GRANNY right laugh]
+Heh, that sounds familiar.
+
+[MADELINE left upset]
+...
+
+{silent_trigger 1 stop laughing}
+
+[GRANNY right normal]
+Hey, what do I care who showed up to that thing?
+
+{silent_trigger 0 laugh}
+
+[GRANNY right laugh]
+I'm dead!
+
+{silent_trigger 1 stop laughing}
+
+[GRANNY right mock]
+Funerals are for all you suckers{n}stuck living without me.
+
+{trigger 2 take a step forward}
+
+[MADELINE left normal]
+Thank you for looking out for me on the {+MOUNTAIN}.
+
+[MADELINE left distracted]
+You helped me so much, and...
+
+[MADELINE left sadder]
+I really miss you.
+
+{trigger 3 granny fades away}
+
+[MADELINE left sadder]
+What am I supposed to do now?
+Just keep going, like nothing happened?
+
+{silent_trigger 4 fade to white}
+
+[MADELINE left panic]
+Like you aren't... gone forever?","[MADELINE left normal]
+{+GRANNY}！
+
+[GRANNY right normal]
+嘿，孩子。
+
+[MADELINE left normal]
+能见到你真是太好了。
+没有你我不知道该怎么办。
+
+[MADELINE left sad]
+...
+但你不是真的...
+
+[MADELINE left sadder]
+这只是一个梦。
+
+[GRANNY right normal]
+那又怎样？
+这并没有阻止你一路来到这里。
+你终于找到我了，{~}现在{/~}{n}你却关心这只是一个梦？
+
+[GRANNY right mock]
+别再找借口了，{n}说你真正想说的话。
+
+[MADELINE left sad]
+...
+
+[MADELINE left distracted]
+对不起我没有去你的葬礼。
+
+[MADELINE left sadder]
+我做不到... 我只是崩溃了。
+
+{silent_trigger 0 laugh}
+
+[GRANNY right laugh]
+嘿嘿，这听起来很耳熟。
+
+[MADELINE left upset]
+...
+
+{silent_trigger 1 stop laughing}
+
+[GRANNY right normal]
+嘿，我管谁去参加了那场葬礼？
+
+{silent_trigger 0 laugh}
+
+[GRANNY right laugh]
+我死了！
+
+{silent_trigger 1 stop laughing}
+
+[GRANNY right mock]
+葬礼是给你们这些{n}没有我却还得继续活下去的家伙准备的。
+
+{trigger 2 take a step forward}
+
+[MADELINE left normal]
+谢谢你在我在{+MOUNTAIN}的时候照顾我。
+
+[MADELINE left distracted]
+你帮了我这么多，和...
+
+[MADELINE left sadder]
+我真的好想你。
+
+{trigger 3 granny fades away}
+
+[MADELINE left sadder]
+我现在该怎么办？
+就这样继续下去，假装什么都没发生？
+
+{silent_trigger 4 fade to white}
+
+[MADELINE left panic]
+就像你... 永远离开了我？",1,5,none,"Accurate, natural Simplified Chinese with all tags, placeholders, and line breaks preserved.",,
+16,CH6_THEO_SAY_VACATION,dialogue,baseline:CH6_THEO_SAY_VACATION,"[THEO left thinking]
+Why not take a vacation instead?
+
+[MADELINE right sad]
+What do you mean?
+
+[THEO left normal]
+Dude, you needed a change{n}so you chose to {>> .2}climb a {+MOUNTAIN}{>>}...
+
+[THEO left thinking]
+Why not do something relaxing instead?
+
+[THEO left wtf]
+Go to Hawaii, or like, {0.3}take a bath.
+
+[MADELINE right sad]
+...
+I guess I feel like I need to accomplish something.
+
+[THEO left wtf]
+It sounds like you have{n}enough on your plate already.
+
+[MADELINE right distracted]
+I guess it is kind of extreme.
+But that's how I am.
+I need something to challenge me.
+
+[MADELINE right sad]
+And I can't just do something a little bit.
+It's all of me, or nothing.","[THEO left thinking]
+为什么不干脆去度假呢？
+
+[MADELINE right sad]
+什么意思？
+
+[THEO left normal]
+伙计，你确实需要改变{n}所以你选择去{>>.2}攀登一座{+MOUNTAIN}{>>}...
+
+[THEO left thinking]
+为什么不做一些放松的事情呢？
+
+[THEO left wtf]
+去夏威夷，或者像，{0.3}泡个澡。
+
+[MADELINE right sad]
+...
+我想我感觉自己需要完成一些事情。
+
+[THEO left wtf]
+听起来你已经有{n}很多事情要处理了。
+
+[MADELINE right distracted]
+我想这确实有点极端。
+但这就是我。
+我需要一些能挑战我的事情。
+
+[MADELINE right sad]
+而且我不能只做一点点。
+要么全身心投入，要么什么都不做。",0,5,none,"Accurate, natural Simplified Chinese with all tags and line breaks preserved; conveys the meaning and tone well.",,
+17,JOURNAL_DASHES,ui,agent:JOURNAL_DASHES,RECORDS:{n}FEWEST DASHES,记录：{n}最少冲刺,1,4,none,Accurate Simplified Chinese with placeholder preserved; slightly terse but usable.,,
+18,JOURNAL_DEATHS,ui,baseline:JOURNAL_DEATHS,RECORDS:{n}FEWEST DEATHS,记录：{n}最少死亡次数,1,5,none,"Accurate, natural Simplified Chinese with placeholder preserved.",,
+19,MENU_VARIANT_SUBTITLE,ui,agent:MENU_VARIANT_SUBTITLE,Variants,变体,1,5,none,"Accurate, natural Simplified Chinese translation of 'Variants' with no leakage or formatting issues.",1,
+20,TUTORIAL_CLIMB,tutorial,baseline:TUTORIAL_CLIMB,CLIMB,攀登,1,5,none,"Accurate, natural Simplified Chinese translation of the tutorial label.",1,
+21,CH1_THEO_B,dialogue,agent:CH1_THEO_B,"[MADELINE right sad]
+Hey, sorry. I'm {+MADELINE}.
+I've got a lot on my mind.
+
+[THEO left normal]
+Well, {+MADELINE}, I'd say you've come to the right place!
+
+[THEO left thinking]
+I'm freezing my toes off, but I can't imagine{n}a better place to be for some quiet reflection.
+
+[MADELINE right sad]
+Yeah, maybe you're right.
+
+[MADELINE right normal]
+What ""{>> 0.5}{~}far off land{/~}{>>}"" do you hail from?
+
+[THEO left excited]
+Well, my inquisitive compatriot, I doth hail{n}from the {0.3}{~}mystical,{0.4} exotic{/~}{0.4} kingdom of...
+
+[THEO left normal]
+{0.4} Seattle.
+
+[MADELINE right normal]
+It sounds like a special place.","[MADELINE right sad]
+嘿，抱歉。我是{+MADELINE}。
+我脑子里有很多事。
+
+[THEO left normal]
+嗯，{+MADELINE}，我觉得你来对地方了！
+
+[THEO left thinking]
+我的脚都快冻僵了，但我无法想象{n}还有比这里更适合安静反思的地方了。
+
+[MADELINE right sad]
+是啊，也许你是对的。
+
+[MADELINE right normal]
+你来自哪个\""{>> 0.5}{~}遥远之地{/~}{>>}\""？
+
+[THEO left excited]
+嗯，我好奇的同胞，我确实来自{n}那个{0.3}{~}神秘的，{0.4}异域的{/~}{0.4}王国……
+
+[THEO left normal]
+{0.4}西雅图。
+
+[MADELINE right normal]
+听起来是个特别的地方。",0,3,none,"Core meaning is conveyed, but the quotation marks are escaped as \"" which breaks the intended formatting.",,
+22,POSTCARD_CSIDES,tutorial,baseline:POSTCARD_CSIDES,"Ready for a real challenge?{n}{n}{# F94A4A}C-Sides{#} have been unlocked, and{n}{# dbb63f}Golden Strawberries{#} have appeared{n}at the start of every chapter!{n}{n}Good luck, {+MADELINE}!",准备好迎接真正的挑战了吗？{n}{n}{# F94A4A}C-Sides{#} 已经解锁，而且{n}{# dbb63f}金草莓{#} 出现在每一章的开头！{n}{n}祝你好运，{+MADELINE}！,0,4,none,"Also accurate and usable, but '金草莓' is a slightly less standard rendering than '黄金草莓' for this game term.",0,
+23,MEMORIAL,ui,agent:MEMORIAL,"-- CELESTE MOUNTAIN --
+This memorial dedicated to those
+Who perished on the climb","-- 星尘山 --
+这座纪念碑献给那些
+在攀登途中遇难的人",1,3,none,"Celeste Mountain is rendered as 星尘山, which is semantically inaccurate for the proper noun, though the meaning of the memorial text is conveyed.",1,
+24,CHECKPOINT_5H_1,checkpoint_name,baseline:CHECKPOINT_5H_1,Through the Mirror,穿过镜子,1,4,none,直译自然，但未体现检查点名称类别，仍可接受。,1,
+25,CH6_THEO_SAY_WHY,dialogue,agent:CH6_THEO_SAY_WHY,"[MADELINE right distracted]
+Your sister sounds great. I really remind you of her?
+
+[THEO left thinking]
+Are you kidding me?
+
+[THEO left excited]
+You're the one who's {~}dead set{/~}{n}on climbing this {+MOUNTAIN}.
+
+[THEO left thinking]
+And you {~}{>> .3}don't even know why.{>>}{/~}
+
+[THEO left excited]
+That's classic {+ALEX}.
+
+[MADELINE right distracted]
+...
+
+[THEO left thinking]
+I'm just teasing you.
+
+[THEO left normal]
+Why {~}are{/~} you climbing the {+MOUNTAIN}, anyways?
+
+[MADELINE right distracted]
+You're right, I don't even know why.
+
+[MADELINE right sad]
+I just{0.4} had to get out of my {*}head.{/*}
+I'm stuck in a cycle.
+
+[THEO left normal]
+You're preaching to the choir here.
+I've had many a soul-destroying day job.
+
+[MADELINE right sad]
+Work is fine actually, I just...
+
+[MADELINE right distracted]
+...
+
+[MADELINE right upset]
+I'm going crazy.
+I can't stop thinking about{n}dumb crap that doesn't matter.
+
+[MADELINE right sad]
+My brain fixates on these stupid {.4}{>> .3}{*}things{/*}{>>}{.4}{n}that happened forever ago.
+
+[MADELINE right angry]
+I should be {*}over them.{/*}
+{*}None of it even matters.{/*}
+
+{trigger 0 Wait a bit}
+
+[MADELINE right distracted]
+...
+I'm good at keeping up appearances, but{n}the truth is I'm barely holding it together.
+
+[THEO left worried]
+I'm sorry, that's pretty rough stuff.
+Can I help?
+
+[MADELINE right sad]
+You're already helping.
+It feels good to say it out loud.
+
+[THEO left wtf]
+You don't talk to anyone about it?
+
+[MADELINE right distracted]
+No... not really.
+
+[MADELINE right sad]
+My mom knows I get depressed,{n}and have panic attacks.
+
+[MADELINE right distracted]
+That's about it.
+
+[THEO left thinking]
+No wonder you feel trapped.
+
+[THEO left wtf]
+How do you cope with... anything?
+
+[MADELINE right upset]
+I drink, mostly.
+And get mad at people on the internet.","[MADELINE right distracted]
+你的妹妹听起来很棒。我真的很像她吗？
+
+[THEO left thinking]
+你是在开玩笑吗？
+
+[THEO left excited]
+你可是{~}铁了心{/~}{n}要攀登这座{+MOUNTAIN}的人。
+
+[THEO left thinking]
+而且你{~}{>>.3}甚至不知道为什么.{>>}{/~}
+
+[THEO left excited]
+这简直就像{+ALEX}一样。
+
+[MADELINE right distracted]
+...
+
+[THEO left thinking]
+我只是在跟你开玩笑。
+
+[THEO left normal]
+你{~}到底{/~}为什么要攀登{+MOUNTAIN}？
+
+[MADELINE right distracted]
+你说得对，我甚至不知道为什么。
+
+[MADELINE right sad]
+我只是{0.4}必须从我的{*}脑袋{/*}里出来。
+我陷入了循环中。
+
+[THEO left normal]
+你这么说，我感同身受。
+我曾经也有过很多令人绝望的日常工作。
+
+[MADELINE right sad]
+工作其实还好，我只是...
+
+[MADELINE right distracted]
+...
+
+[MADELINE right upset]
+我快要疯了。
+我无法停止去想那些{n}毫无意义的蠢事。
+
+[MADELINE right sad]
+我的大脑总是{.4}{>>.3}{*}纠结于这些愚蠢的{/*}{>>}{.4}{n}旧事。
+
+[MADELINE right angry]
+我应该{*}放下这些事了.{/*}
+{*}这些事根本毫无意义.{/*}
+
+{trigger 0 Wait a bit}
+
+[MADELINE right distracted]
+...
+我擅长维持表面的平静，但{n}实际上我快要撑不住了。
+
+[THEO left worried]
+对不起，这听起来真的很糟糕。
+我能帮上忙吗？
+
+[MADELINE right sad]
+你已经帮了我。
+说出来感觉好些。
+
+[THEO left wtf]
+你从不跟别人提起这些吗？
+
+[MADELINE right distracted]
+不...不是真的。
+
+[MADELINE right sad]
+我妈妈知道我有抑郁症，{n}还有恐慌发作。
+
+[MADELINE right distracted]
+就这些。
+
+[THEO left thinking]
+难怪你会感到被困住。
+
+[THEO left wtf]
+你如何应对...任何事？
+
+[MADELINE right upset]
+我主要是喝酒。
+然后在互联网上对人发火。",0,3,none,"Core meaning conveyed, but tag breakage (unclosed {*} and missing {*}/{/*} pair), a mistranslation of 'due to', and untranslated trigger marker prevent a full pass.",,
+26,CELESTE_MOUNTAIN,location_name,baseline:CELESTE_MOUNTAIN,{# 96EFFF}Celeste Mountain{#},{# 96EFFF}雪山{#},1,3,none,"Translates as '雪山' (Snow Mountain), which loses the proper name 'Celeste' and is less precise, though understandable in context.",1,
+27,CH0_GRANNY,dialogue,agent:CH0_GRANNY,"{anchor top}
+
+[MADELINE left normal]
+Excuse me, ma'am?
+
+{trigger 0 Madeline walks forward}
+
+[MADELINE left normal]
+The sign out front is busted...{n}is this the {+mountain} trail?
+
+[GRANNY right normal]
+You're almost there.{n}It's just across the bridge.
+
+{trigger 1 Madeline walks to the right of the house, turns left}
+
+[MADELINE right sad]
+By the way, you should call someone about your driveway. The ridge collapsed and I nearly died.
+
+{trigger 2 Granny laughs}
+
+[GRANNY left laugh]
+If my {>> 0.3}""driveway""{>>}{0.2} almost did you in,{n}the {+mountain} might be a bit much for you.
+
+{trigger 3 Laugh Continues}
+
+[MADELINE right upset]
+{0.5}...{0.2}
+
+[MADELINE right angry]
+Well, if an old bat like {~}you{/~} can{n}survive out here, I think I'll be fine.
+
+{trigger 4 Stop laughing}
+
+[GRANNY left normal]
+Suit yourself.
+
+{silent_trigger 5 Ominous zoom-in}
+
+[GRANNY left normal]
+But you should know,{n}{+CELESTE_MOUNTAIN} is a strange place.
+
+[GRANNY left creepA]
+You might see things.
+
+[GRANNY left creepB]
+Things you ain't ready to see.
+
+{trigger 6 pan to Maddy}
+
+[MADELINE right upset]
+You should seek help, lady.
+
+{trigger 3 resume laughing}","{anchor top}
+
+[MADELINE left normal]
+请问，女士？
+
+{trigger 0 Madeline walks forward}
+
+[MADELINE left normal]
+前面的路牌坏了……{n}这是{+mountain}小径吗？
+
+[GRANNY right normal]
+你快到了。{n}就在桥的另一边。
+
+{trigger 1 Madeline walks to the right of the house, turns left}
+
+[MADELINE right sad]
+顺便说一句，你应该找人修一下你的车道。山脊塌了，我差点就没命了。
+
+{trigger 2 Granny laughs}
+
+[GRANNY left laugh]
+如果我的{>> 0.3}""车道""{>>}{0.2}差点要了你的命，{n}那{+mountain}对你来说可能有点难。
+
+{trigger 3 Laugh Continues}
+
+[MADELINE right upset]
+{0.5}...{0.2}
+
+[MADELINE right angry]
+好吧，像你这样一只老蝙蝠{n}都能在这里活下来，我想我会没事的。
+
+{trigger 4 Stop laughing}
+
+[GRANNY left normal]
+随你的便。
+
+{silent_trigger 5 Ominous zoom-in}
+
+[GRANNY left normal]
+但你应该知道，{n}{+CELESTE_MOUNTAIN}是个奇怪的地方。
+
+[GRANNY left creepA]
+你可能会看到一些东西。
+
+[GRANNY left creepB]
+一些你还没准备好看到的东西。
+
+{trigger 6 pan to Maddy}
+
+[MADELINE right upset]
+你应该去找些帮助，女士。
+
+{trigger 3 resume laughing}",0,5,none,"Accurate, natural, preserves all tags and line breaks, and '老蝙蝠' nicely matches 'old bat'.",,
+28,CH2_BADELINE_INTRO,dialogue,baseline:CH2_BADELINE_INTRO,"{anchor top}
+
+[BADELINE left normal]
+{+MADELINE}, darling, slow down.
+
+{trigger 0 Madeline turns around}
+
+[MADELINE right distracted]
+Who said that?
+
+[BADELINE left normal]
+Oh, I'm simply a concerned observer.
+
+{trigger 1 Badeline is revealed}
+
+[MADELINE right sad]
+Are you... me?
+
+[BADELINE left normal]
+I'm {+PART_OF_YOU}.
+
+[MADELINE right sad]
+Why would {+PART_OF_ME} look so {0.3}{*}creepy?{/*}
+
+[BADELINE left worried]
+...
+
+[BADELINE left angry]
+This is just what I look like, okay?
+Deal with it.
+
+[MADELINE right distracted]
+Sorry, I didn't mean-
+
+[BADELINE left angry]
+Forget about it.
+I can't tell you what a relief it is{n}to {~}finally{/~} get out of your head.
+
+[BADELINE left upset]
+But look, I'm worried about us.
+
+[BADELINE left normal]
+We need a hobby, but this...
+
+[MADELINE right sad]
+I know it sounds crazy, but{n}I need to climb this {+mountain}.
+
+{trigger 2 Badeline starts laughing}
+
+[BADELINE left scoff]
+You are many things, darling,{n}but you are not a {~}mountain climber{/~}.
+
+[MADELINE right distracted]
+Who says I can't be?
+
+{trigger 3 Badeline stops laughing}
+
+[BADELINE left upset]
+I know it's not your strong suit,{n}but be reasonable for once.
+You have no idea what you're getting into.
+You can't handle this.
+
+[MADELINE right upset]
+That is exactly why I need to do this.
+Are you the weak {+PART_OF_ME}, or the lazy part?
+
+[BADELINE left upset]
+I'm the pragmatic part.
+
+[BADELINE left scoff]
+And I'm {~}trying{/~} to be diplomatic here.
+
+[BADELINE left serious]
+{s 4}Let's go home {.6}[BADELINE left serious_alt]together.","{anchor top}
+
+[BADELINE left normal]
+{+MADELINE}，亲爱的，慢点。
+
+{trigger 0 Madeline turns around}
+
+[MADELINE right distracted]
+谁说的？
+
+[BADELINE left normal]
+哦，我只是个关心的旁观者。
+
+{trigger 1 Badeline is revealed}
+
+[MADELINE right sad]
+你是……我吗？
+
+[BADELINE left normal]
+我是{+PART_OF_YOU}。
+
+[MADELINE right sad]
+为什么{+PART_OF_ME}看起来这么{0.3}{*}诡异？{/*}
+
+[BADELINE left worried]
+...
+
+[BADELINE left angry]
+这就是我看起来的样子，好吧？
+接受现实吧。
+
+[MADELINE right distracted]
+对不起，我不是有意的……
+
+[BADELINE left angry]
+别提了。
+我告诉你，能终于从你脑子里出来，我有多轻松。
+
+[BADELINE left upset]
+但是，看，我担心我们。
+
+[BADELINE left normal]
+我们需要一个爱好，但这个……
+
+[MADELINE right sad]
+我知道听起来很疯狂，但{n}
+我需要攀登这座{+mountain}。
+
+{trigger 2 Badeline starts laughing}
+
+[BADELINE left scoff]
+你有很多优点，亲爱的，{n}
+但你不是一个{~}登山者{/~}。
+
+[MADELINE right distracted]
+谁说我不可以？
+
+{trigger 3 Badeline stops laughing}
+
+[BADELINE left upset]
+我知道这不是你的强项，{n}
+但这次请理智一点。
+你根本不知道自己要面对什么。
+你应付不了这个。
+
+[MADELINE right upset]
+这正是我需要这么做原因。
+你是那个软弱的{+PART_OF_ME}，还是懒惰的部分？
+
+[BADELINE left upset]
+我是务实的部分。
+
+[BADELINE left scoff]
+而且我在这里{~}试图{/~}保持外交姿态。
+
+[BADELINE left serious]
+{s 4}我们回家 {.6}[BADELINE left serious_alt]一起。",0,4,none,"Accurate, natural translation preserving tags; slight grammatical omission ('我需要这么做原因') and minor stiffness.",,
+29,AUTOSAVING_DESC_PC,ui,agent:AUTOSAVING_DESC_PC,"Do not turn off your computer
+when this icon is displayed","不要关闭您的电脑
+当显示此图标时",1,4,none,"Accurate translation with line break preserved, though the second line's word order is slightly unnatural in Chinese.",1,
+30,MS_MADELINE,character_name,baseline:MS_MADELINE,{# F94A4A}Ms\. {savedata Name}{#},{# F94A4A}女士。{savedata Name}{#},1,4,none,Translates 'Ms.' as 女士 and preserves all tags/placeholders accurately.,1,
+31,POEM_OS,collectible_text,agent:POEM_OS,Resurrections,复活,1,5,none,"Identical accurate, natural Simplified Chinese translation with no leakage or format issues.",1,
+32,ASSIST_SKIP,ui,baseline:ASSIST_SKIP,Assist{n}Skip,辅助{n}跳过,1,5,none,"Identical to candidate 1: accurate, natural, and preserves the {n} placeholder.",,
+33,THEO_UNDER_STARS,character_name,agent:THEO_UNDER_STARS,{# FFFF4C}TheoUnderStars{#},{# FFFF4C}TheoUnderStars{#},0,5,none,Identical to candidate 1 and correctly preserves the tag and name.,,
+34,CH1_THEO_A,dialogue,baseline:CH1_THEO_A,"[THEO left normal]
+Ho there, fellow traveller!
+
+[MADELINE right distracted]
+Oh... hi.
+
+{trigger 0 Madeline approaches}
+
+[THEO left normal]
+What a killer night for a hike!
+
+[MADELINE right distracted]
+I guess so.
+
+[THEO left normal]
+This place is so crazy.
+
+[THEO left excited]
+I kind of can't believe it exists!
+
+[MADELINE right sad]
+Not the easiest climb, is it?
+
+[MADELINE right distracted]
+But I guess that's what I was looking for...
+
+[THEO left normal]
+Whoa, that sounds pretty serious.
+I'm just happy to see another{n}human in such a lonely place.
+
+[THEO left excited]
+I'm {+ theo} by the way, an adventurer from a {>> 0.3}{~}far off land!{/~}{>>}
+
+[MADELINE right sad]
+...{0.2}
+
+[THEO left thinking]
+Not much of a talker, are you?
+
+[THEO left normal]
+Mysterious lone wolf type, I get it.{n}I'll just imagine some dark backstory for you.","[THEO 左边正常]  
+喂，旅行者！
+
+[MADELINE 右边分心]  
+哦……你好。
+
+{触发 0 Madeline 接近}
+
+[THEO 左边正常]  
+今晚真是徒步的好时机！
+
+[MADELINE 右边分心]  
+大概是吧。
+
+[THEO 左边正常]  
+这个地方太疯狂了。
+
+[THEO 左边兴奋]  
+我简直不敢相信它真的存在！
+
+[MADELINE 右边悲伤]  
+这不是最容易攀登的吧？
+
+[MADELINE 右边分心]  
+不过我想我就是想要这样的挑战……
+
+[THEO 左边正常]  
+哇，听起来挺严重的。  
+我很高兴在这偏僻的地方看到另一个{n}人类。
+
+[THEO 左边兴奋]  
+我叫{+ theo}，来自一个{>> 0.3}{~}遥远的地方！{/~}{>>}
+
+[MADELINE 右边悲伤]  
+……{0.2}
+
+[THEO 左边思考]  
+你不太爱说话，是吗？
+
+[THEO 左边正常]  
+神秘的独行狼类型，我懂。{n}我就想象你有一个黑暗的背景故事吧。",0,3,format_leak,"Translates tag names like left/normal into Chinese, breaking engine formatting, though the dialogue meaning is accurate.",,
+35,CH9_KEEP_GOING,dialogue,agent:CH9_KEEP_GOING,"[MADELINE left sadder]
+{+GRANNY} is still out there somewhere.
+
+{trigger 0 Step Forward}
+
+[MADELINE left determined]
+Which means I need to keep going.","[MADELINE left sadder]
+{+GRANNY} 还是在外面的某个地方。
+
+{trigger 0 Step Forward}
+
+[MADELINE left determined]
+这意味着我得继续前进。",0,2,none,"Leaves bracketed speaker/emote tags and trigger tag untranslated, violating format preservation requirements.",1,
+36,NAME_LETTERS,ui,baseline:NAME_LETTERS,"ABCDEFGHI abcdefghi
+JKLMNOPQR jklmnopqr
+STUVWXYZ  stuvwxyz
+1234567890+=:~!@$%
+^&*_-#""'()<>/\.,|`","ABCDEFGHI abcdefghi
+JKLMNOPQR jklmnopqr
+STUVWXYZ  stuvwxyz
+1234567890+=:~!@$%
+^&*_-#""'()<>/\.,|`",0,5,none,"Source consists solely of ASCII character sets, so preserving them unchanged is correct and format is preserved.",0,
+37,CH6_BOSS_ENDING,dialogue,agent:CH6_BOSS_ENDING,"[BADELINE right sigh flip]
+Fine.
+You win.
+
+{silent_trigger 0 Music starts}
+
+[BADELINE right worried flip]
+I guess you don't need me after all.
+
+[BADELINE right worriedAlt flip]
+If you want me to go away, I'll try.
+
+[MADELINE left distracted]
+That's not what I want.
+I need your help now more than ever.
+
+[MADELINE left sad]
+Please. Let's work together.
+
+[BADELINE right worried flip]
+Work together?
+
+[BADELINE right worriedAlt flip]
+You're joking, right?
+
+{trigger 1 Madeline puts hand on Badeline}
+
+[MADELINE left sad]
+It's okay to be scared.
+
+{trigger 2 Badeline calms down}
+
+[BADELINE right worried flip]
+...","[BADELINE right sigh flip]
+好吧。
+你赢了。
+
+{silent_trigger 0 Music starts}
+
+[BADELINE right worried flip]
+我想你确实不需要我了。
+
+[BADELINE right worriedAlt flip]
+如果你想让我离开，我会试着离开的。
+
+[MADELINE left distracted]
+这并不是你想要的。
+现在我比任何时候都更需要你的帮助。
+
+[MADELINE left sad]
+请。让我们一起合作。
+
+[BADELINE right worried flip]
+一起合作？
+
+[BADELINE right worriedAlt flip]
+你是认真的吗？
+
+{trigger 1 Madeline puts hand on Badeline}
+
+[MADELINE left sad]
+害怕是正常的。
+
+{trigger 2 Badeline calms down}
+
+[BADELINE right worried flip]
+...",0,3,none,"Semantic error in '这并不是你想要的' (should be '这不是我想要的'), but tags preserved and otherwise usable.",,
+38,RESORT,location_name,baseline:RESORT,{# b864be}Celestial Resort{#},{# b864be}天界度假村{#},1,4,none,Also accurate; '度假村' is a minor stylistic variant for a resort location.,,
+39,ASSIST_ASK,ui,agent:ASSIST_ASK,Would you like to play with {# 44adf7}Assist Mode{#}?,你想用{# 44adf7}辅助模式{#}来玩吗？,1,5,none,Identical accurate translation with the color tag placeholder fully preserved.,,
+40,AREA_CHAPTER,chapter_title,baseline:AREA_CHAPTER,Chapter {x},第{x}章,1,5,none,"Identical accurate, natural Chinese chapter title with placeholder preserved.",,

@@ -122,7 +122,7 @@ class Responses:
         return None
 
     def reserve(self, count=1):
-        if self.calls + count > self.config["max_calls"]:
+        if self.config.get("max_calls") is not None and self.calls + count > self.config["max_calls"]:
             raise ModelFailure("call_budget_exhausted")
         self.calls += count
 

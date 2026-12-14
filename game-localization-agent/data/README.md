@@ -1,27 +1,24 @@
-# 数据与来源
+# Datasets
 
-| 数据 | 源侧文件 | 用途 |
-| --- | --- | --- |
-| Flare v0.2，4,416 条 | [四列 CSV](flare/flare_entity_input_v0.2.csv) | 建图、游戏 Teacher、训练 |
-| Shattered Pixel Dungeon v4.0.2，5,607 条 | [四列 CSV](shattered/v4.0.2/shattered_entity_input.csv) | 建图、游戏 Teacher、训练 |
-| Naev `123fdc1`，36,572 条 | [四列 CSV](naev/snapshot-123fdc1/naev_entity_input.csv) | 建图与游戏留出评测 |
-| News Commentary v18.1、GuoFeng V1 TEST_2 | [冻结评分数据](TEST_DATA.md) | 复评与对齐 |
-| 自建两条示例 | [源侧 CSV](demo/benchmark.csv) | 离线及 API 冒烟验证 |
+| Dataset | Rows | Entry File | Notes |
+| --- | --- | --- | --- |
+| Flare v0.2 | 4,416 | [flare/flare_entity_input_v0.2.csv](flare/flare_entity_input_v0.2.csv) | Action RPG dialogue, UI, and item descriptions |
+| Shattered Pixel Dungeon v4.0.2 | 5,607 | [shattered/v4.0.2/shattered_entity_input.csv](shattered/v4.0.2/shattered_entity_input.csv) | Roguelike UI, items, and character lines |
+| Naev `123fdc1` | 36,572 | [naev/snapshot-123fdc1/naev_entity_input.csv](naev/snapshot-123fdc1/naev_entity_input.csv) | Space RPG dialogue, missions, ships, and system messages |
+| News Commentary v18.1 & GuoFeng V1 TEST_2 | — | [TEST_DATA.md](TEST_DATA.md) | Upstream directory layout and download instructions |
+| Custom Demo | 2 | [demo/benchmark.csv](demo/benchmark.csv) | Minimal end-to-end sample for smoke runs |
 
-三个游戏各自保留原始署名、许可、资源位置和版本。见 [Flare](flare/v0.2/README.md)、[Shattered](shattered/v4.0.2/README.md)、[Naev](naev/snapshot-123fdc1/README.md)。训练发行版语料从原项目获取并按 [采样说明](../sample/README.md)准备。News 使用 [LoongDocMT](https://github.com/YutongWang1216/LoongDocMT) 的文档边界。GuoFeng V1 的来源和使用条件见 [GuoFeng-Webnovel](https://github.com/longyuewangdcu/GuoFeng-Webnovel) 与 [DocMTAgent](https://github.com/YutongWang1216/DocMTAgent)。
+Details for each game dataset are in [flare/v0.2/README.md](flare/v0.2/README.md), [shattered/v4.0.2/README.md](shattered/v4.0.2/README.md), and [naev/snapshot-123fdc1/README.md](naev/snapshot-123fdc1/README.md). General-domain training and evaluation data follow [sample/README.md](../sample/README.md), LoongDocMT, [GuoFeng-Webnovel](https://github.com/longyuewangdcu/GuoFeng-Webnovel), and DocMTAgent; schema definitions are in [../docs/EXTRACTION_SCHEMA.md](../docs/EXTRACTION_SCHEMA.md).
 
-`graphs/source-graphs.tar.gz` 包含三个游戏及正式通用实验四个文档/章节的源侧 SQLite。图包含已登记的源文及可定位建图证据，为各实验的独立运行记忆提供起点。`inference.formal prepare` 解包并检查 Naev 与通用实验图的固定哈希。`graphs/tokenizer.json` 为该轮实验的预算 tokenizer。五类记忆与当前资源的作用域、语言方向和读水位绑定。
+`graphs/source-graphs.tar.gz` archives the prebuilt SQLite source graphs, and `inference.formal prepare` extracts them on demand. `graphs/tokenizer.json` is the Qwen3-8B tokenizer used for length estimation during retrieval.
 
-## 从原始快照重新导入
-
-各快照的版本和路径见上方三个游戏的署名与发布清单。Naev 的适配器读取主仓库及匹配的 assets 快照并调用 GNU gettext。Shattered 的 Java 调用点解析依赖 tree-sitter。下面的入口将原始文件整理为可供建图的 CSV／JSONL。
+Re-importing from upstream raw snapshots requires cloning the source repositories and running:
 
 ```bash
 python3 scripts/download_flare_sources.py
-python3 scripts/build_flare_full.py --output outputs/imported/flare
-python3 scripts/build_shattered.py --raw-root /path/to/shattered --output outputs/imported/shattered
-python3 scripts/build_naev.py --raw-root /path/to/naev \
-  --assets-root /path/to/naev-assets --output outputs/imported/naev
+python3 scripts/build_flare_full.py
+python3 scripts/build_shattered.py
+python3 scripts/build_naev.py
 ```
 
-对自有双语 CSV，可按 `data/demo/localization.csv` 的四个列名填写后运行 `scripts/import_localization_csv.py`。它生成独立 `source.jsonl` 和 `references.jsonl`。若要建图，另按 `data/demo/benchmark.csv` 的列结构提供源侧 CSV。测试参考在离线阶段按 ID 对齐。完整的模型提取请求结构见 [提取协议](../docs/EXTRACTION_SCHEMA.md)。
+For custom 4-column localization CSV files (see [demo/localization.csv](demo/localization.csv)), split them into source text and aligned references via `scripts/import_localization_csv.py`.

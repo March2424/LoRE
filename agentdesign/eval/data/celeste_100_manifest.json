@@ -1,0 +1,1023 @@
+{
+  "dataset": "celeste-en-zh",
+  "source_csv": "celeste-offline-demo/celeste-en-zh.csv",
+  "seed": 20261124,
+  "total_source_rows": 533,
+  "sample_size": 100,
+  "text_type_counts": {
+    "ui": 27,
+    "chapter_title": 3,
+    "checkpoint_name": 8,
+    "tutorial": 10,
+    "credits": 1,
+    "character_name": 4,
+    "location_name": 3,
+    "narrative": 5,
+    "dialogue": 35,
+    "collectible_text": 4
+  },
+  "with_placeholders": 65,
+  "with_newline": 55,
+  "items": [
+    {
+      "id": "AUTOSAVING_DESC_PS4",
+      "csv_row": 5,
+      "source_text": "Do not turn off the console\nwhen this icon is displayed",
+      "text_type": "ui",
+      "context": "section=Auto-Saving",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 55
+    },
+    {
+      "id": "AUTOSAVING_DESC_XB1",
+      "csv_row": 7,
+      "source_text": "Do not turn off your console\nwhen this icon is displayed",
+      "text_type": "ui",
+      "context": "section=Auto-Saving",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 56
+    },
+    {
+      "id": "AUTOSAVING_TITLE_PC",
+      "csv_row": 8,
+      "source_text": "This game features Auto Saving",
+      "text_type": "ui",
+      "context": "section=Auto-Saving",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 30
+    },
+    {
+      "id": "AUTOSAVING_DESC_PC",
+      "csv_row": 9,
+      "source_text": "Do not turn off your computer\nwhen this icon is displayed",
+      "text_type": "ui",
+      "context": "section=Auto-Saving",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 57
+    },
+    {
+      "id": "OPTIONS_GRAB_MODE",
+      "csv_row": 25,
+      "source_text": "Grab Mode",
+      "text_type": "ui",
+      "context": "section=Options",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 9
+    },
+    {
+      "id": "OPTIONS_GAMEPLAY",
+      "csv_row": 46,
+      "source_text": "GAMEPLAY",
+      "text_type": "ui",
+      "context": "section=Options",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 8
+    },
+    {
+      "id": "BTN_CONFIG_INFO",
+      "csv_row": 75,
+      "source_text": "PRESS | TO ADD A BUTTON, | TO CLEAR BUTTONS",
+      "text_type": "ui",
+      "context": "section=CONTROLLER CONFIG",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 43
+    },
+    {
+      "id": "KEY_CONFIG_MENU_NOTICE",
+      "csv_row": 80,
+      "source_text": "EACH ACTION REQUIRES 1 UNIQUE BIND",
+      "text_type": "ui",
+      "context": "section=ADDITIONAL OPTIONS FOR V1.4.0.0",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 34
+    },
+    {
+      "id": "ASSIST_MODE_0",
+      "csv_row": 102,
+      "source_text": "{# 44adf7}Assist Mode{#} allows you to modify{n}\nthe game's rules to fit your specific needs.",
+      "text_type": "ui",
+      "context": "section=Assist Mode",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 93
+    },
+    {
+      "id": "ASSIST_ASK",
+      "csv_row": 105,
+      "source_text": "Would you like to play with {# 44adf7}Assist Mode{#}?",
+      "text_type": "ui",
+      "context": "section=Assist Mode",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 53
+    },
+    {
+      "id": "ASSIST_SKIP",
+      "csv_row": 108,
+      "source_text": "Assist{n}Skip",
+      "text_type": "ui",
+      "context": "section=Assist Mode",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 13
+    },
+    {
+      "id": "NAME_LETTERS",
+      "csv_row": 109,
+      "source_text": "ABCDEFGHI abcdefghi\nJKLMNOPQR jklmnopqr\nSTUVWXYZ  stuvwxyz\n1234567890+=:~!@$%\n^&*_-#\"'()<>/\\.,|`",
+      "text_type": "ui",
+      "context": "section=File Naming",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 96
+    },
+    {
+      "id": "XB1_SIGN_OUT_MESSAGE",
+      "csv_row": 115,
+      "source_text": "A sign-in change has occured. Please sign back in or exit to the title screen.",
+      "text_type": "ui",
+      "context": "section=Xbox One Stuff",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 78
+    },
+    {
+      "id": "AREA_CHAPTER",
+      "csv_row": 128,
+      "source_text": "Chapter {x}",
+      "text_type": "chapter_title",
+      "context": "section=Chapter Titles",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 11
+    },
+    {
+      "id": "AREA_4",
+      "csv_row": 133,
+      "source_text": "Golden Ridge",
+      "text_type": "chapter_title",
+      "context": "section=Chapter Titles",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 12
+    },
+    {
+      "id": "AREA_9",
+      "csv_row": 138,
+      "source_text": "Core",
+      "text_type": "chapter_title",
+      "context": "section=Chapter Titles",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 4
+    },
+    {
+      "id": "CHECKPOINT_2_0",
+      "csv_row": 142,
+      "source_text": "Intervention",
+      "text_type": "checkpoint_name",
+      "context": "section=Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 12
+    },
+    {
+      "id": "CHECKPOINT_3_0",
+      "csv_row": 144,
+      "source_text": "Huge Mess",
+      "text_type": "checkpoint_name",
+      "context": "section=Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 9
+    },
+    {
+      "id": "CHECKPOINT_6_1",
+      "csv_row": 155,
+      "source_text": "Hollows",
+      "text_type": "checkpoint_name",
+      "context": "section=Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 7
+    },
+    {
+      "id": "CHECKPOINT_6_4",
+      "csv_row": 158,
+      "source_text": "Resolution",
+      "text_type": "checkpoint_name",
+      "context": "section=Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 10
+    },
+    {
+      "id": "CHECKPOINT_7_2",
+      "csv_row": 161,
+      "source_text": "1500 M",
+      "text_type": "checkpoint_name",
+      "context": "section=Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 6
+    },
+    {
+      "id": "CHECKPOINT_8_1",
+      "csv_row": 166,
+      "source_text": "Hot and Cold",
+      "text_type": "checkpoint_name",
+      "context": "section=Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 12
+    },
+    {
+      "id": "CHECKPOINT_5H_1",
+      "csv_row": 187,
+      "source_text": "Through the Mirror",
+      "text_type": "checkpoint_name",
+      "context": "section=B-Side Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 18
+    },
+    {
+      "id": "CHECKPOINT_6H_0",
+      "csv_row": 189,
+      "source_text": "Reflection",
+      "text_type": "checkpoint_name",
+      "context": "section=B-Side Checkpoints",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 10
+    },
+    {
+      "id": "POSTCARD_AREA_1",
+      "csv_row": 201,
+      "source_text": "Select {#ff1144}Save and Quit{#} from the pause menu at any time to take a break. You'll resume from the same screen and you won't lose any progress!",
+      "text_type": "tutorial",
+      "context": "section=Postcards",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 149
+    },
+    {
+      "id": "POSTCARD_AREA_6",
+      "csv_row": 206,
+      "source_text": "{# F94A4A}Did You Know?{#}{n}{n}It is impossible to{n}outrun your own reflection.",
+      "text_type": "tutorial",
+      "context": "section=Postcards",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 81
+    },
+    {
+      "id": "POSTCARD_CSIDES",
+      "csv_row": 207,
+      "source_text": "Ready for a real challenge?{n}{n}{# F94A4A}C-Sides{#} have been unlocked, and{n}{# dbb63f}Golden Strawberries{#} have appeared{n}at the start of every chapter!{n}{n}Good luck, {+MADELINE}!",
+      "text_type": "tutorial",
+      "context": "section=Postcards",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 188
+    },
+    {
+      "id": "POSTCARD_VARIANTS",
+      "csv_row": 208,
+      "source_text": "Wow, you did it!{n}{n}{# 9B3FB5}Variants{#} are now accessible from the File Select Menu.",
+      "text_type": "tutorial",
+      "context": "section=Postcards",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 89
+    },
+    {
+      "id": "JOURNAL_SPEEDRUNS",
+      "csv_row": 210,
+      "source_text": "RECORDS:{n}SPEEDRUNS",
+      "text_type": "ui",
+      "context": "section=Journal",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 20
+    },
+    {
+      "id": "JOURNAL_DASHES",
+      "csv_row": 211,
+      "source_text": "RECORDS:{n}FEWEST DASHES",
+      "text_type": "ui",
+      "context": "section=Journal",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 24
+    },
+    {
+      "id": "JOURNAL_DEATHS",
+      "csv_row": 212,
+      "source_text": "RECORDS:{n}FEWEST DEATHS",
+      "text_type": "ui",
+      "context": "section=Journal",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 24
+    },
+    {
+      "id": "TUTORIAL_CLIMB",
+      "csv_row": 234,
+      "source_text": "CLIMB",
+      "text_type": "tutorial",
+      "context": "section=Tutorial",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 5
+    },
+    {
+      "id": "TUTORIAL_DREAMJUMP",
+      "csv_row": 237,
+      "source_text": "JUMP",
+      "text_type": "tutorial",
+      "context": "section=Tutorial",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 4
+    },
+    {
+      "id": "MENU_RETURN_CONTINUE",
+      "csv_row": 259,
+      "source_text": "Yes",
+      "text_type": "ui",
+      "context": "section=Game Paused",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 3
+    },
+    {
+      "id": "MENU_RETURN_INFO",
+      "csv_row": 261,
+      "source_text": "Returning to Map will save your progress{n}\nbut you must restart at the last checkpoint",
+      "text_type": "ui",
+      "context": "section=Game Paused",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 87
+    },
+    {
+      "id": "MENU_VARIANT_SUBTITLE",
+      "csv_row": 276,
+      "source_text": "Variants",
+      "text_type": "ui",
+      "context": "section=Variant UI",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 8
+    },
+    {
+      "id": "CREDITS_THANKYOU",
+      "csv_row": 302,
+      "source_text": "Thanks for playing :)",
+      "text_type": "credits",
+      "context": "section=Credits",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 21
+    },
+    {
+      "id": "THEO_UNDER_STARS",
+      "csv_row": 304,
+      "source_text": "{# FFFF4C}TheoUnderStars{#}",
+      "text_type": "character_name",
+      "context": "section=Names",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 27
+    },
+    {
+      "id": "MS_MADELINE",
+      "csv_row": 310,
+      "source_text": "{# F94A4A}Ms\\. {savedata Name}{#}",
+      "text_type": "character_name",
+      "context": "section=Names",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 33
+    },
+    {
+      "id": "RESORT",
+      "csv_row": 311,
+      "source_text": "{# b864be}Celestial Resort{#}",
+      "text_type": "location_name",
+      "context": "section=Names",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 29
+    },
+    {
+      "id": "MOUNTAIN",
+      "csv_row": 312,
+      "source_text": "{# 96EFFF}Mountain{#}",
+      "text_type": "location_name",
+      "context": "section=Names",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 21
+    },
+    {
+      "id": "CELESTE_MOUNTAIN",
+      "csv_row": 313,
+      "source_text": "{# 96EFFF}Celeste Mountain{#}",
+      "text_type": "location_name",
+      "context": "section=Names",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 29
+    },
+    {
+      "id": "PART_OF_YOU",
+      "csv_row": 315,
+      "source_text": "{# d678db}{~}Part of You{/~}{#}",
+      "text_type": "character_name",
+      "context": "section=Names",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 31
+    },
+    {
+      "id": "THEO_SISTER_NAME",
+      "csv_row": 319,
+      "source_text": "Alex",
+      "text_type": "character_name",
+      "context": "section=if the player name is the same as this one, theo's sister name becomes the ALT_NAME",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 4
+    },
+    {
+      "id": "CH0_INTRO",
+      "csv_row": 321,
+      "source_text": "This is it, {+MADELINE}.\nJust breathe.\nWhy are you so nervous?",
+      "text_type": "narrative",
+      "context": "section=Prologue; chapter=0",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 62
+    },
+    {
+      "id": "CH0_GRANNY",
+      "csv_row": 322,
+      "source_text": "{anchor top}\n\n[MADELINE left normal]\nExcuse me, ma'am?\n\n{trigger 0 Madeline walks forward}\n\n[MADELINE left normal]\nThe sign out front is busted...{n}is this the {+mountain} trail?\n\n[GRANNY right normal]\nYou're almost there.{n}It's just across the bridge.\n\n{trigger 1 Madeline walks to the right of the house, turns left}\n\n[MADELINE right sad]\nBy the way, you should call someone about your driveway. The ridge collapsed and I nearly died.\n\n{trigger 2 Granny laughs}\n\n[GRANNY left laugh]\nIf my {>> 0.3}\"driveway\"{>>}{0.2} almost did you in,{n}the {+mountain} might be a bit much for you.\n\n{trigger 3 Laugh Continues}\n\n[MADELINE right upset]\n{0.5}...{0.2}\n\n[MADELINE right angry]\nWell, if an old bat like {~}you{/~} can{n}survive out here, I think I'll be fine.\n\n{trigger 4 Stop laughing}\n\n[GRANNY left normal]\nSuit yourself.\n\n{silent_trigger 5 Ominous zoom-in}\n\n[GRANNY left normal]\nBut you should know,{n}{+CELESTE_MOUNTAIN} is a strange place.\n\n[GRANNY left creepA]\nYou might see things.\n\n[GRANNY left creepB]\nThings you ain't ready to see.\n\n{trigger 6 pan to Maddy}\n\n[MADELINE right upset]\nYou should seek help, lady.\n\n{trigger 3 resume laughing}",
+      "text_type": "dialogue",
+      "context": "section=Prologue; chapter=0; portrait_speakers=MADELINE, GRANNY",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 1148
+    },
+    {
+      "id": "CH1_THEO_A",
+      "csv_row": 324,
+      "source_text": "[THEO left normal]\nHo there, fellow traveller!\n\n[MADELINE right distracted]\nOh... hi.\n\n{trigger 0 Madeline approaches}\n\n[THEO left normal]\nWhat a killer night for a hike!\n\n[MADELINE right distracted]\nI guess so.\n\n[THEO left normal]\nThis place is so crazy.\n\n[THEO left excited]\nI kind of can't believe it exists!\n\n[MADELINE right sad]\nNot the easiest climb, is it?\n\n[MADELINE right distracted]\nBut I guess that's what I was looking for...\n\n[THEO left normal]\nWhoa, that sounds pretty serious.\nI'm just happy to see another{n}human in such a lonely place.\n\n[THEO left excited]\nI'm {+ theo} by the way, an adventurer from a {>> 0.3}{~}far off land!{/~}{>>}\n\n[MADELINE right sad]\n...{0.2}\n\n[THEO left thinking]\nNot much of a talker, are you?\n\n[THEO left normal]\nMysterious lone wolf type, I get it.{n}I'll just imagine some dark backstory for you.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 01; chapter=1; portrait_speakers=THEO, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 843
+    },
+    {
+      "id": "CH1_THEO_B",
+      "csv_row": 325,
+      "source_text": "[MADELINE right sad]\nHey, sorry. I'm {+MADELINE}.\nI've got a lot on my mind.\n\n[THEO left normal]\nWell, {+MADELINE}, I'd say you've come to the right place!\n\n[THEO left thinking]\nI'm freezing my toes off, but I can't imagine{n}a better place to be for some quiet reflection.\n\n[MADELINE right sad]\nYeah, maybe you're right.\n\n[MADELINE right normal]\nWhat \"{>> 0.5}{~}far off land{/~}{>>}\" do you hail from?\n\n[THEO left excited]\nWell, my inquisitive compatriot, I doth hail{n}from the {0.3}{~}mystical,{0.4} exotic{/~}{0.4} kingdom of...\n\n[THEO left normal]\n{0.4} Seattle.\n\n[MADELINE right normal]\nIt sounds like a special place.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 01; chapter=1; portrait_speakers=MADELINE, THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 625
+    },
+    {
+      "id": "CH1_THEO_C",
+      "csv_row": 326,
+      "source_text": "[THEO left excited]\nThis place is wild!\n\n[THEO left normal]\nWhy would an entire city be abandoned?\n\n[MADELINE right normal]\nI read that some mega-corporation started{n}building it, but then no one wanted to live here.\n\n[MADELINE right distracted]\nI wonder why...\n\n[THEO left excited]\nMy money's on a government cover-up.\n\n[MADELINE right distracted]\nWhat a waste, to build all of this for no reason...\n\n[THEO left normal]\nAt least we get to enjoy the leftovers.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 01; chapter=1; portrait_speakers=THEO, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 461
+    },
+    {
+      "id": "MEMORIAL",
+      "csv_row": 330,
+      "source_text": "-- CELESTE MOUNTAIN --\nThis memorial dedicated to those\nWho perished on the climb",
+      "text_type": "ui",
+      "context": "section=Chapter 01",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 81
+    },
+    {
+      "id": "CH2_BADELINE_INTRO",
+      "csv_row": 332,
+      "source_text": "{anchor top}\n\n[BADELINE left normal]\n{+MADELINE}, darling, slow down.\n\n{trigger 0 Madeline turns around}\n\n[MADELINE right distracted]\nWho said that?\n\n[BADELINE left normal]\nOh, I'm simply a concerned observer.\n\n{trigger 1 Badeline is revealed}\n\n[MADELINE right sad]\nAre you... me?\n\n[BADELINE left normal]\nI'm {+PART_OF_YOU}.\n\n[MADELINE right sad]\nWhy would {+PART_OF_ME} look so {0.3}{*}creepy?{/*}\n\n[BADELINE left worried]\n...\n\n[BADELINE left angry]\nThis is just what I look like, okay?\nDeal with it.\n\n[MADELINE right distracted]\nSorry, I didn't mean-\n\n[BADELINE left angry]\nForget about it.\nI can't tell you what a relief it is{n}to {~}finally{/~} get out of your head.\n\n[BADELINE left upset]\nBut look, I'm worried about us.\n\n[BADELINE left normal]\nWe need a hobby, but this...\n\n[MADELINE right sad]\nI know it sounds crazy, but{n}I need to climb this {+mountain}.\n\n{trigger 2 Badeline starts laughing}\n\n[BADELINE left scoff]\nYou are many things, darling,{n}but you are not a {~}mountain climber{/~}.\n\n[MADELINE right distracted]\nWho says I can't be?\n\n{trigger 3 Badeline stops laughing}\n\n[BADELINE left upset]\nI know it's not your strong suit,{n}but be reasonable for once.\nYou have no idea what you're getting into.\nYou can't handle this.\n\n[MADELINE right upset]\nThat is exactly why I need to do this.\nAre you the weak {+PART_OF_ME}, or the lazy part?\n\n[BADELINE left upset]\nI'm the pragmatic part.\n\n[BADELINE left scoff]\nAnd I'm {~}trying{/~} to be diplomatic here.\n\n[BADELINE left serious]\n{s 4}Let's go home {.6}[BADELINE left serious_alt]together.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 02; chapter=2; portrait_speakers=BADELINE, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 1554
+    },
+    {
+      "id": "CH2_THEO_A_EXT",
+      "csv_row": 336,
+      "source_text": "[THEO left excited]\nHey, {+MADELINE}!{n}You made it!\n\n{trigger 3 Madeline Approaches}\n\n{+ CH2_THEO_A}",
+      "text_type": "dialogue",
+      "context": "section=Chapter 02; chapter=2; portrait_speakers=THEO; native_note=added to the start of the CH2_THEO_A if the MADELINE has met and introduced themselves to Theo (if NEVER_MET and NEVER_INTRODUCED are skipped)",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 101
+    },
+    {
+      "id": "CH2_THEO_A",
+      "csv_row": 337,
+      "source_text": "[THEO left normal]\nClimbing up here was tough,{n}but totally worth it.\n\n[THEO left excited]\nJust look at these ruins!\nI took so many great pics, wanna see?\n\n[MADELINE right sad]\nOh... [MADELINE right normal]sure.\n\n{trigger 0 Maddy walks to Theo}\n\n[MADELINE right normal]\n{+ theo}, these are great!\n\n[THEO left thinking]\nMaybe I'll finally hit a thousand followers with these.\n\n{trigger 1 Theo puts away phone}\n\n[THEO left normal]\nOh! We need to formally commemorate this occasion...\n\n[THEO left excited]\nTake a selfie with me!\n\n[MADELINE right distracted]\nUhh... I don't know if that's such a good idea right now...\n\n[THEO left normal]\nCome on, it's easy. Like this!\n\n{trigger 2 Theo takes a selfie with Maddy by surprise}\n\n[MADELINE right upset]\n...",
+      "text_type": "dialogue",
+      "context": "section=Chapter 02; chapter=2; portrait_speakers=THEO, MADELINE; native_note=normal conversation once introductions are out of the way",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 750
+    },
+    {
+      "id": "CH2_JOURNAL",
+      "csv_row": 343,
+      "source_text": "There's a dusty old book open on the table.\nA poem is written on the faded page.",
+      "text_type": "narrative",
+      "context": "section=Chapter 02; chapter=2",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 80
+    },
+    {
+      "id": "CH3_GUESTBOOK",
+      "csv_row": 346,
+      "source_text": "It appears to be a very old and dusty guestbook.\nMany of the pages are damaged or missing.\nThe comments, however, are glowing...\n\"We'll never forget our time here.\"\n\"I've never felt more at peace. Thank you.\"",
+      "text_type": "narrative",
+      "context": "section=Chapter 03; chapter=3",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 208
+    },
+    {
+      "id": "CH3_OSHIRO_HALLWAY_B",
+      "csv_row": 348,
+      "source_text": "[OSHIRO right normal]\n{+MS_MADELINE}, I really must implore you to keep up.\n\n[OSHIRO right worried]\nI'm running a world-class establishment here.{n}I don't have time to wait around for meandering guests.\n\n[MADELINE left sad]\nYou really don't have to wait for me,{n}I'm just looking for a way through this place.\n\n[OSHIRO right sideworried]\n{+thought}{+oshiro} you idiot, the customer is always right!{+endthought}\n{+thought}Business is finally picking up{n}and you lose your temper!?{+endthought}\n\n[OSHIRO right nervous]\nOh... of course {+MS_MADELINE}!\nMy sincere apologies, I was out of line.\n\n[OSHIRO right normal]\nPlease, feel free to explore at your leisure.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 03; chapter=3; portrait_speakers=OSHIRO, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 662
+    },
+    {
+      "id": "CH3_MEMO",
+      "csv_row": 350,
+      "source_text": "{big}Attention hotel staff:{/big}{n}{n}\nIt is my sad duty to inform you that the Celestial Resort Hotel will close indefinitely following this season, due to circumstances beyond our control.{n}{n}\nIt was an honor to have served alongside you all, as we worked tirelessly to ensure that our guests enjoyed the most hospitable and memorable experience possible.{n}{n}\nI write this with a heavy heart. This hotel has become my home, its staff and patrons my family. I will miss you all dearly.{n}{n}\n-Mr\\. Oshiro",
+      "text_type": "narrative",
+      "context": "section=Chapter 03; chapter=3",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 510
+    },
+    {
+      "id": "CH3_OSHIRO_CLUTTER1",
+      "csv_row": 353,
+      "source_text": "[OSHIRO right normal]\nI haven't even begun cleaning and already{n}I feel a renewed lightness of spirit!\nThat's the power of positive thinking!\n\n[MADELINE left distracted]\nUmm, actually...\n\n[MADELINE left normal]\nI cleared out some of the clutter for you.\n\n[OSHIRO right normal]\nOh yes, thank you, {+MS_MADELINE}.\nBut please, relax, and let the hotel staff handle it!\n\n[OSHIRO right sidesuspicious]\n{+thought}{+oshiro}, you fool. You're losing her.{+endthought}\n\n[OSHIRO right sideworried]\n{+thought}Guests don't want to spend their time cleaning!{+endthought}\n\n[MADELINE left distracted]\nAre you okay?\n\n[OSHIRO right nervous]\nYes, of course.\n\n[OSHIRO right worried]\nThis is the finest hotel you'll ever visit, you'll see!\n\n[OSHIRO right sideworried]\n{+thought}How could I let my problems pile up like this?{+endthought}",
+      "text_type": "dialogue",
+      "context": "section=Chapter 03; chapter=3; portrait_speakers=OSHIRO, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 819
+    },
+    {
+      "id": "CH3_OSHIRO_CLUTTER2",
+      "csv_row": 355,
+      "source_text": "[MADELINE left normal]\nIt's looking a lot nicer in here!\n\n[MADELINE left distracted]\nCan you show me to the exit now?\n\n[OSHIRO right worried]\nBut {+MS_MADELINE}, you've barely enjoyed the{n}myriad luxuries that our hotel has to offer!\n\n[OSHIRO right normal]\nWe can talk more once I finish cleaning.\n\n[OSHIRO right worried]\nI'm very busy!\n\n[OSHIRO right sidesuspicious]\n{+thought}Yes... young people have no respect these days.{+endthought}\n\n[MADELINE left upset]\n...you're welcome, sheesh.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 03; chapter=3; portrait_speakers=MADELINE, OSHIRO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 489
+    },
+    {
+      "id": "CH3_OSHIRO_SUITE",
+      "csv_row": 365,
+      "source_text": "{anchor bottom}\n[OSHIRO left normal]\nHere we are, our award-winning presidential suite!\n\n[OSHIRO left worried]\nTruly, it is the very definition of rustic luxury.\n\n[OSHIRO left normal]\nI'll stand back and allow you to soak in the majesty.\nI understand it can be a lot to handle.\n\n{trigger 3 Madeline walks around the room and looks around}\n\n[OSHIRO right nervous]\nSo? What do you think?\n\n[MADELINE left sad]\nIt's... uh, it's beautiful.\nThe furniture looks expensive...\n\n[MADELINE left distracted]\nIt's very... spacious.\n\n[MADELINE left sad]\nThe colors are elegant.\n\n[MADELINE left normal]\nI can tell you put a lot of work into it.\n\n[OSHIRO right worried]\n{*}I knew it would impress you!{/*}\n\n[MADELINE left sad]\nYeah.\n\n[MADELINE left distracted]\n...\nSo, can I get on the roof from here?\n\n[OSHIRO right sideworried]\n{+thought}You imbecile, you're losing her!{+endthought}\n\n[OSHIRO right nervous]\nOh err, I almost forgot to mention...\nValued guests such as yourself stay in{n}our finest accommodations at half price!\n\n[MADELINE left sad]\nI... don't want to stay.\n\n{trigger 0 Badeline appears in the mirror}\n\n[OSHIRO right serious]\nPlease, {+MS_MADELINE}.\nPlease stay.\n\n[MADELINE left upset]\n{+mroshiro}, I've already been sidetracked too long...\n\n{trigger 1 Badeline escapes the mirror}\n\n[BADELINE right normal]\n{+MADELINE}, sweetie, forget this loser.\n\n[OSHIRO left serious]\nLoser? {silent_trigger 6}\n\n[BADELINE right upset]\nYou're in denial, old man.\nThis resort is a {*}{!}dump{/!}{/*}{0.3}.\n\n[BADELINE right yell]\nNo one would {*}{!}ever{/!}{/*} want to stay here.\n\n[BADELINE right scoff]\nSomeone had to say it.\n\n{trigger 4 Madeline steps closer to Oshiro}\n\n[MADELINE left sad]\nShe doesn't mean that.\n\n[OSHIRO right serious]\nI...\n\n[OSHIRO right lostcontrol]\nI'm very busy.\nPlease leave, {+MS_MADELINE}. {silent_trigger 5 Madeline jumps back}\n\n[BADELINE right upset]\nCome on {~}{+MS_MADELINE}{/~}, you heard the man.\n\n{trigger 2 Badeline blasts a hole in the ceiling}\n\n[BADELINE left normal]\nWhere would you be without me?",
+      "text_type": "dialogue",
+      "context": "section=Chapter 03; chapter=3; portrait_speakers=OSHIRO, MADELINE, BADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 2022
+    },
+    {
+      "id": "CH3_OSHIRO_SUITE_SAD1",
+      "csv_row": 367,
+      "source_text": "{anchor bottom}\n[OSHIRO right sidesuspicious]\n{+thought}How dare she insult you like that.{+endthought}",
+      "text_type": "dialogue",
+      "context": "section=Chapter 03; chapter=3; portrait_speakers=OSHIRO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 103
+    },
+    {
+      "id": "CH3_OSHIRO_SUITE_SAD5",
+      "csv_row": 371,
+      "source_text": "{anchor bottom}\n[OSHIRO right serious]\n{+thought}{+MS_MADELINE} only wanted to help!{+endthought}",
+      "text_type": "dialogue",
+      "context": "section=Chapter 03; chapter=3; portrait_speakers=OSHIRO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 97
+    },
+    {
+      "id": "CH5_THEO_SAVING_A",
+      "csv_row": 397,
+      "source_text": "[THEO left excited]\n{~}Alright{/~}, you got this!",
+      "text_type": "dialogue",
+      "context": "section=Chapter 05; chapter=5; portrait_speakers=THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 49
+    },
+    {
+      "id": "CH5_THEO_SAVING_D",
+      "csv_row": 404,
+      "source_text": "[THEO left excited]\nWe have to be close, I can feel it.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 05; chapter=5; portrait_speakers=THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 55
+    },
+    {
+      "id": "CH5_THEO_SAVING_E",
+      "csv_row": 405,
+      "source_text": "[THEO left worried]\nJust a bit further. You can do this {+MADELINE}.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 05; chapter=5; portrait_speakers=THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 68
+    },
+    {
+      "id": "CH5_BSIDE_THEO_A",
+      "csv_row": 406,
+      "source_text": "[THEO left excited]\nIt's the temple remix, featuring your boy {+MIXMASTER_THEO}!",
+      "text_type": "dialogue",
+      "context": "section=Chapter 05; chapter=5; portrait_speakers=THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 80
+    },
+    {
+      "id": "CH6_THEO_ASK_OUTFOR",
+      "csv_row": 410,
+      "source_text": "[THEO left thinking]\nHow long was I out for?",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 44
+    },
+    {
+      "id": "CH6_THEO_ASK_THANKYOU",
+      "csv_row": 414,
+      "source_text": "[MADELINE right distracted]\nThank you, for believing in me back there.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 70
+    },
+    {
+      "id": "CH6_THEO_SAY_THANKYOU",
+      "csv_row": 415,
+      "source_text": "[MADELINE right distracted]\nThank you, {+THEO}.\n...for believing in me back there, I mean.\n\n[THEO left wtf]\nBelieving in you was the easy part.\n\n[THEO left thinking]\nI wish I could've helped.\n\n[THEO left wtf]\nI was pretty useless, stuck in that thing.\n\n[MADELINE right sad]\nYou actually helped a lot.\n\n[MADELINE right distracted]\nHonestly, I couldn't have made it without your support.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE, THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 385
+    },
+    {
+      "id": "CH6_THEO_ASK_WHY",
+      "csv_row": 418,
+      "source_text": "[MADELINE right distracted]\nYour sister sounds great. I really remind you of her?",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 81
+    },
+    {
+      "id": "CH6_THEO_SAY_WHY",
+      "csv_row": 419,
+      "source_text": "[MADELINE right distracted]\nYour sister sounds great. I really remind you of her?\n\n[THEO left thinking]\nAre you kidding me?\n\n[THEO left excited]\nYou're the one who's {~}dead set{/~}{n}on climbing this {+MOUNTAIN}.\n\n[THEO left thinking]\nAnd you {~}{>> .3}don't even know why.{>>}{/~}\n\n[THEO left excited]\nThat's classic {+ALEX}.\n\n[MADELINE right distracted]\n...\n\n[THEO left thinking]\nI'm just teasing you.\n\n[THEO left normal]\nWhy {~}are{/~} you climbing the {+MOUNTAIN}, anyways?\n\n[MADELINE right distracted]\nYou're right, I don't even know why.\n\n[MADELINE right sad]\nI just{0.4} had to get out of my {*}head.{/*}\nI'm stuck in a cycle.\n\n[THEO left normal]\nYou're preaching to the choir here.\nI've had many a soul-destroying day job.\n\n[MADELINE right sad]\nWork is fine actually, I just...\n\n[MADELINE right distracted]\n...\n\n[MADELINE right upset]\nI'm going crazy.\nI can't stop thinking about{n}dumb crap that doesn't matter.\n\n[MADELINE right sad]\nMy brain fixates on these stupid {.4}{>> .3}{*}things{/*}{>>}{.4}{n}that happened forever ago.\n\n[MADELINE right angry]\nI should be {*}over them.{/*}\n{*}None of it even matters.{/*}\n\n{trigger 0 Wait a bit}\n\n[MADELINE right distracted]\n...\nI'm good at keeping up appearances, but{n}the truth is I'm barely holding it together.\n\n[THEO left worried]\nI'm sorry, that's pretty rough stuff.\nCan I help?\n\n[MADELINE right sad]\nYou're already helping.\nIt feels good to say it out loud.\n\n[THEO left wtf]\nYou don't talk to anyone about it?\n\n[MADELINE right distracted]\nNo... not really.\n\n[MADELINE right sad]\nMy mom knows I get depressed,{n}and have panic attacks.\n\n[MADELINE right distracted]\nThat's about it.\n\n[THEO left thinking]\nNo wonder you feel trapped.\n\n[THEO left wtf]\nHow do you cope with... anything?\n\n[MADELINE right upset]\nI drink, mostly.\nAnd get mad at people on the internet.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE, THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 1823
+    },
+    {
+      "id": "CH6_THEO_ASK_DEPRESSION",
+      "csv_row": 420,
+      "source_text": "[THEO left serious]\nWould you mind talking about what depression is like?",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 73
+    },
+    {
+      "id": "CH6_THEO_SAY_VACATION",
+      "csv_row": 425,
+      "source_text": "[THEO left thinking]\nWhy not take a vacation instead?\n\n[MADELINE right sad]\nWhat do you mean?\n\n[THEO left normal]\nDude, you needed a change{n}so you chose to {>> .2}climb a {+MOUNTAIN}{>>}...\n\n[THEO left thinking]\nWhy not do something relaxing instead?\n\n[THEO left wtf]\nGo to Hawaii, or like, {0.3}take a bath.\n\n[MADELINE right sad]\n...\nI guess I feel like I need to accomplish something.\n\n[THEO left wtf]\nIt sounds like you have{n}enough on your plate already.\n\n[MADELINE right distracted]\nI guess it is kind of extreme.\nBut that's how I am.\nI need something to challenge me.\n\n[MADELINE right sad]\nAnd I can't just do something a little bit.\nIt's all of me, or nothing.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=THEO, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 670
+    },
+    {
+      "id": "CH6_THEO_ASK_GRANDPA",
+      "csv_row": 428,
+      "source_text": "[MADELINE right normal]\nAre you close to your grandpa?",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 54
+    },
+    {
+      "id": "CH6_THEO_SAY_TIPS",
+      "csv_row": 431,
+      "source_text": "[MADELINE right normal]\nWhat else did you learn from your grandpa?\n\n[THEO left excited]\nSo much stuff!\n\n[THEO left normal]\nActually, he was the one who{n}told me about {+CELESTE_MOUNTAIN}.\nHe always said that this place changed his life.\n\n[THEO left thinking]\nAfter I quit my job in Seattle,{n}I realized how close I was to it.\nI felt like he was telling me to come here.\n\n[THEO left wtf]\nGrandpa said that the {+MOUNTAIN} was {~}\"special.\"{/~}\n\n[MADELINE right sad]\nDo you think he went through the temple like us?\n\n[MADELINE right normal]\nDo you think he understood{n}the power of the {+MOUNTAIN}?\n\n[THEO left thinking]\nHe never talked about what happened here.\n\n[MADELINE right distracted]\nI doubt your grandpa was as messed up as me...\n\n[MADELINE right sad]\nHis experience was probably less... violent.\n\n[THEO left wtf]\nHe found the {+MOUNTAIN} before I was born.\nI don't know what he was like before that.\n\n[THEO left serious]\nI wonder what he learned about himself here...",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE, THEO",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 978
+    },
+    {
+      "id": "CH6_THEO_ASK_SELFIE",
+      "csv_row": 434,
+      "source_text": "[MADELINE right normal]\nI want to remember this night...",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 56
+    },
+    {
+      "id": "CH6_THEO_ASK_SLEEP_CANCEL",
+      "csv_row": 440,
+      "source_text": "[MADELINE right normal]\nYou're right, I can sleep later.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 56
+    },
+    {
+      "id": "CH6_BOSS_ENDING",
+      "csv_row": 453,
+      "source_text": "[BADELINE right sigh flip]\nFine.\nYou win.\n\n{silent_trigger 0 Music starts}\n\n[BADELINE right worried flip]\nI guess you don't need me after all.\n\n[BADELINE right worriedAlt flip]\nIf you want me to go away, I'll try.\n\n[MADELINE left distracted]\nThat's not what I want.\nI need your help now more than ever.\n\n[MADELINE left sad]\nPlease. Let's work together.\n\n[BADELINE right worried flip]\nWork together?\n\n[BADELINE right worriedAlt flip]\nYou're joking, right?\n\n{trigger 1 Madeline puts hand on Badeline}\n\n[MADELINE left sad]\nIt's okay to be scared.\n\n{trigger 2 Badeline calms down}\n\n[BADELINE right worried flip]\n...",
+      "text_type": "dialogue",
+      "context": "section=Chapter 06; chapter=6; portrait_speakers=BADELINE, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 611
+    },
+    {
+      "id": "CH7_HEIGHT_5",
+      "csv_row": 461,
+      "source_text": "{X} M",
+      "text_type": "narrative",
+      "context": "section=Chapter 07; chapter=7",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 5
+    },
+    {
+      "id": "CH7_ASCEND_3",
+      "csv_row": 465,
+      "source_text": "[MADELINE left distracted]\nI hope {+MROSHIRO} is okay.\n\n[BADELINE right angry]\nWhy? He treated you like garbage.\n\n[MADELINE left sad]\nYeah, but I still care about him.\n\n[MADELINE left upset]\nAnd you didn't have to snap at him like you did.\n\n[BADELINE right angry]\nWhatever.\n\n[MADELINE left sad]\nI mean it. You're way too aggressive.\n\n[BADELINE right angry]\nWell {~}you{/~} put too much energy into bad{n}people who will just end up hurting you.\n\n[MADELINE left distracted]\n{+MROSHIRO} isn't a bad person...\n\n[BADELINE right yell]\nHe transformed into a {*}monster!{/*}\nHe tried to {*}hurt{/*} you!\n\n[BADELINE right worriedAlt]\nAnd now you're defending him?\n\n[MADELINE left distracted]\nI'm not defending him...\n\n[MADELINE left sad]\nI'm on your side here.{n}I'm mad at him too.\nI might still be in that hotel{n}if you hadn't forced the issue.\n\n[MADELINE left distracted]\n...but I still hope he's alright.\n\n[BADELINE right worried]\n...\n\n[BADELINE right worriedAlt]\nOkay...\n...I'm sorry...\n\n[BADELINE right worried]\n...for snapping at {+MROSHIRO}.\n\n[MADELINE left distracted]\nThanks.\n\n[MADELINE left sad]\nIt's in the past now.",
+      "text_type": "dialogue",
+      "context": "section=Chapter 07; chapter=7; portrait_speakers=MADELINE, BADELINE; native_note=Celestial Resort -> Cliffside",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 1121
+    },
+    {
+      "id": "CH7_CSIDE_OLDLADY_B",
+      "csv_row": 471,
+      "source_text": "[GRANNY right normal]\nWell?\nWhat are you waiting for?",
+      "text_type": "dialogue",
+      "context": "section=Chapter 07; chapter=7; portrait_speakers=GRANNY",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 53
+    },
+    {
+      "id": "EP_PIE_START",
+      "csv_row": 473,
+      "source_text": "[MADELINE right normal]\nSo?\nHow's it taste?",
+      "text_type": "ui",
+      "context": "section=Epilogue; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 43
+    },
+    {
+      "id": "EP_PIE_DISAPPOINTED",
+      "csv_row": 474,
+      "source_text": "[THEO left wtf]\nI guess this is technically a pie...\n\n[OSHIRO left worried]\nIs this some kind of joke, {+MS_MADELINE}?\n\n[GRANNY left normal]\nStrawberry pies are supposed to{n}have strawberries in them, dear.",
+      "text_type": "ui",
+      "context": "section=Epilogue; portrait_speakers=THEO, OSHIRO, GRANNY",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 207
+    },
+    {
+      "id": "EP_PIE_GROSSED_OUT",
+      "csv_row": 475,
+      "source_text": "[THEO left wtf]\n{+MADELINE}, I super appreciate you baking for us...\nBut I don't think I can eat this.\n\n[GRANNY left normal]\nIt's the thought that counts.\n\n[BADELINE left angry]\nYou people just can't appreciate good food.\nI'll eat all of it myself.\n\n[MADELINE right sad]\nYou don't have to do that.\n\n[BADELINE left worried]\nYeah... it was an empty threat.",
+      "text_type": "ui",
+      "context": "section=Epilogue; portrait_speakers=THEO, GRANNY, BADELINE, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 354
+    },
+    {
+      "id": "EP_PIE_AMAZING",
+      "csv_row": 478,
+      "source_text": "[THEO left wtf]\n{+MADELINE}.\n\n[THEO left excited]\nThis is the best thing I've ever tasted!\n\n[MADELINE right sad]\nCome on. Be honest.\n\n[GRANNY left normal]\nHe's right, dear.\nThis is delicious.\n\n[OSHIRO left normal]\nIt's truly magnificent, {+MS_MADELINE}.\n\n[OSHIRO left worried]\n{~}A symphony for the taste buds!{/~}\n\n[BADELINE left scoff]\nCan I take partial credit for this?\n\n[MADELINE right normal]\nWow, thanks everyone.\nI worked really hard for it.",
+      "text_type": "ui",
+      "context": "section=Epilogue; portrait_speakers=THEO, MADELINE, GRANNY, OSHIRO, BADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 449
+    },
+    {
+      "id": "APP_OLDLADY_C",
+      "csv_row": 482,
+      "source_text": "[GRANNY right normal]\nWhere's that other {+PART_OF_YOU}?\n\n[MADELINE left sad]\nI don't know... I expected her to show up by now.\n\n[MADELINE left distracted]\nMaybe I've changed, and{n}she's not {+PART_OF_ME} anymore.\n\n[GRANNY right normal]\nOr maybe you've grown together.\nMaybe it's not so easy for the{n}{+MOUNTAIN} to separate you now.\nI'd wager she's still with you, in some form.\n\n[MADELINE left normal]\nI like that theory better.\n\n[MADELINE left distracted]\nI still wish I could talk to her though.",
+      "text_type": "ui",
+      "context": "section=Appendix; portrait_speakers=GRANNY, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 501
+    },
+    {
+      "id": "APP_OLDLADY_E",
+      "csv_row": 484,
+      "source_text": "[MADELINE left normal]\nIt's been a while. How've you been?\n\n[GRANNY right normal]\nOh, same old same old.\n\n{trigger 0 start laughing}\n\n[GRANNY right laugh]\nAnd in my case, that's pretty old.\n\n{trigger 1 end laughing}\n\n[GRANNY right normal]\nI'm not gettin' any younger, that's for sure.\nSome days, just keeping the{n}lights on can take all my energy.\nThe {+MOUNTAIN} still keeps me sharp, though.\n\n[GRANNY right mock]\nI'm not ready to give up the ghost anytime soon.\n\n[MADELINE left normal]\nI'd expect no less from you.\n\n[MADELINE left sad]\nTake care of yourself.",
+      "text_type": "ui",
+      "context": "section=Appendix; portrait_speakers=MADELINE, GRANNY",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 561
+    },
+    {
+      "id": "APP_ENDING",
+      "csv_row": 486,
+      "source_text": "...this is it?\nThis is what's at the center of all of this?\nIt's so empty... and vast...\nYet it feels nostalgic somehow.\nAnd peaceful.",
+      "text_type": "ui",
+      "context": "section=Appendix",
+      "has_placeholders": false,
+      "has_newline": true,
+      "char_len": 134
+    },
+    {
+      "id": "CH9_FAKE_HEART",
+      "csv_row": 490,
+      "source_text": "[MADELINE left distracted]\nWait, no...\n\n[MADELINE left sad]\nThis can't be the end.",
+      "text_type": "dialogue",
+      "context": "section=Appendix; chapter=9; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 82
+    },
+    {
+      "id": "CH9_KEEP_GOING",
+      "csv_row": 491,
+      "source_text": "[MADELINE left sadder]\n{+GRANNY} is still out there somewhere.\n\n{trigger 0 Step Forward}\n\n[MADELINE left determined]\nWhich means I need to keep going.",
+      "text_type": "dialogue",
+      "context": "section=Appendix; chapter=9; portrait_speakers=MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 150
+    },
+    {
+      "id": "CH9_LAST_ROOM_ALT",
+      "csv_row": 496,
+      "source_text": "[BADELINE right concerned]\nAre you alright, {+MADELINE}?\n\n[MADELINE left sad]\nWe're so close, but it feels impossible...\n\n[BADELINE right upset]\nCome on, just a few more tries.\n\n[BADELINE right normal]\nWe can do this.",
+      "text_type": "dialogue",
+      "context": "section=Appendix; chapter=9; portrait_speakers=BADELINE, MADELINE",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 217
+    },
+    {
+      "id": "CH9_FAREWELL",
+      "csv_row": 498,
+      "source_text": "[MADELINE left normal]\n{+GRANNY}!\n\n[GRANNY right normal]\nHey there, kiddo.\n\n[MADELINE left normal]\nIt's so great to see you.\nI didn't know what to do without you.\n\n[MADELINE left sad]\n...\nBut you aren't real...\n\n[MADELINE left sadder]\nThis is just a dream.\n\n[GRANNY right normal]\nSo what?\nThat didn't stop you from coming all this way.\nYou finally found me, and {~}now{/~}{n}you care that it's just a dream?\n\n[GRANNY right mock]\nQuit making excuses and{n}say what you need to say.\n\n[MADELINE left sad]\n...\n\n[MADELINE left distracted]\nI'm sorry that I didn't come to your funeral.\n\n[MADELINE left sadder]\nI couldn't do it... I just shut down.\n\n{silent_trigger 0 laugh}\n\n[GRANNY right laugh]\nHeh, that sounds familiar.\n\n[MADELINE left upset]\n...\n\n{silent_trigger 1 stop laughing}\n\n[GRANNY right normal]\nHey, what do I care who showed up to that thing?\n\n{silent_trigger 0 laugh}\n\n[GRANNY right laugh]\nI'm dead!\n\n{silent_trigger 1 stop laughing}\n\n[GRANNY right mock]\nFunerals are for all you suckers{n}stuck living without me.\n\n{trigger 2 take a step forward}\n\n[MADELINE left normal]\nThank you for looking out for me on the {+MOUNTAIN}.\n\n[MADELINE left distracted]\nYou helped me so much, and...\n\n[MADELINE left sadder]\nI really miss you.\n\n{trigger 3 granny fades away}\n\n[MADELINE left sadder]\nWhat am I supposed to do now?\nJust keep going, like nothing happened?\n\n{silent_trigger 4 fade to white}\n\n[MADELINE left panic]\nLike you aren't... gone forever?",
+      "text_type": "dialogue",
+      "context": "section=Appendix; chapter=9; portrait_speakers=MADELINE, GRANNY",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 1448
+    },
+    {
+      "id": "POEM_FCR",
+      "csv_row": 501,
+      "source_text": "Sever the skyline",
+      "text_type": "collectible_text",
+      "context": "section=Crystal Hearts",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 17
+    },
+    {
+      "id": "POEM_OS",
+      "csv_row": 502,
+      "source_text": "Resurrections",
+      "text_type": "collectible_text",
+      "context": "section=Crystal Hearts",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 13
+    },
+    {
+      "id": "POEM_TF",
+      "csv_row": 510,
+      "source_text": "Heavy and frail",
+      "text_type": "collectible_text",
+      "context": "section=Crystal Hearts",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 15
+    },
+    {
+      "id": "POEM_TFR",
+      "csv_row": 511,
+      "source_text": "Center of the earth",
+      "text_type": "collectible_text",
+      "context": "section=Crystal Hearts",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 19
+    },
+    {
+      "id": "WAVEDASH_PAGE1_SUBTITLE",
+      "csv_row": 522,
+      "source_text": "A practical solution for catching birds in space",
+      "text_type": "tutorial",
+      "context": "section=Wavedash Tutorial",
+      "has_placeholders": false,
+      "has_newline": false,
+      "char_len": 48
+    },
+    {
+      "id": "WAVEDASH_PAGE2_LIST",
+      "csv_row": 524,
+      "source_text": "-Fact: Birds are hard to catch{n}\n-Wow. It's fast!{n}\n-Also, it can fly{n}\n-And {+PART_OF_YOU} won't help{n}\n-(she's the worst)",
+      "text_type": "tutorial",
+      "context": "section=Wavedash Tutorial",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 127
+    },
+    {
+      "id": "WAVEDASH_PAGE3_INFO",
+      "csv_row": 527,
+      "source_text": "With Wavedashing, you can jump very far{n}and regain your dash {~}at the same time!{/~}",
+      "text_type": "tutorial",
+      "context": "section=Wavedash Tutorial",
+      "has_placeholders": true,
+      "has_newline": false,
+      "char_len": 87
+    },
+    {
+      "id": "WAVEDASH_PAGE4_LIST",
+      "csv_row": 530,
+      "source_text": "-Jump{n}\n-Dash diagonally down to the ground{n}\n-Immediately jump again and hold forward{n}\n-{~}You did it!{/~}{n}\n-(go you)",
+      "text_type": "tutorial",
+      "context": "section=Wavedash Tutorial",
+      "has_placeholders": true,
+      "has_newline": true,
+      "char_len": 124
+    }
+  ]
+}

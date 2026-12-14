@@ -36,15 +36,13 @@ function Build({ project, offline, close, openJob }: {
   const pendingRows = rebuild ? (project.resources ?? 0) : (project.unextracted ?? project.resources ?? 0);
   const targetRows = maxItems.trim() ? Math.min(pendingRows, Math.max(1, Number(maxItems))) : pendingRows;
   const estimatedBatches = Math.max(1, Math.ceil(Math.max(1, targetRows) / Math.max(1, batchSize)));
-  const [maxCalls, setMaxCalls] = useState(() => Math.max(16, estimatedBatches));
+  const [maxCalls, setMaxCalls] = useState("");
   const action = useAction();
 
   const applyPreset = (size: number, input: number, output: number) => {
     setBatchSize(size);
     setMaxInput(input);
     setMaxOutput(output);
-    const est = Math.max(1, Math.ceil(Math.max(1, targetRows) / size));
-    setMaxCalls(est);
   };
 
   return <Modal title={t("Build Project Graph", "构建项目图谱")} close={close}>
@@ -56,7 +54,7 @@ function Build({ project, offline, close, openJob }: {
         const job = await json<{ job_id: string }>(`/projects/${project.project_id}/graph/build`, post({
           extract, rebuild, ...(extract ? {
             ...(parsedMaxItems ? { max_items: parsedMaxItems } : {}),
-            batch_size: batchSize, max_calls: maxCalls,
+            batch_size: batchSize, max_calls: Number(maxCalls) || undefined,
             max_input_tokens: maxInput, max_output_tokens: maxOutput,
           } : {}),
         }));
@@ -83,14 +81,14 @@ function Build({ project, offline, close, openJob }: {
             placeholder={t(`All pending (${pendingRows})`, `全部待抽（${pendingRows} 条）`)} onChange={e => setMaxItems(e.target.value)} /></Field>
           <Field label={t("Batch Size (1–64)", "每批条数 (1–64)")}><input className="input" type="number" min="1" max="64" value={batchSize}
             onChange={e => setBatchSize(Number(e.target.value))} required /></Field>
-          <Field label={t("Max Calls (max_calls)", "调用上限 (max_calls)")}><input className="input" type="number" min="1" max="5000" value={maxCalls}
-            onChange={e => setMaxCalls(Number(e.target.value))} required /></Field>
+          <Field label={t("Max Calls (blank = unlimited)", "调用上限（留空为不限）")}><input className="input" type="number" min="1" max="5000" value={maxCalls}
+            onChange={e => setMaxCalls(e.target.value)} /></Field>
           <Field label={t("Max Input Tokens / Batch", "单批输入 token 上限")}><input className="input" type="number" min="2000" max="32768" value={maxInput}
             onChange={e => setMaxInput(Number(e.target.value))} required /></Field>
           <Field label={t("Max Output Tokens / Batch", "单批输出 token 上限")}><input className="input" type="number" min="512" max="16384" value={maxOutput}
             onChange={e => setMaxOutput(Number(e.target.value))} required /></Field>
         </div>
-        {maxCalls < estimatedBatches && <div className="note">{t(`Budget cap: ${maxCalls} batches (full build needs ~${estimatedBatches}): progress and graph snapshot update after ${maxCalls} batches.`, `已设调用上限为 ${maxCalls} 批（全量预计 ${estimatedBatches} 批）：任务会在完成 ${maxCalls} 批后保留进度并即时更新图谱。`)}</div>}
+        {!!maxCalls && Number(maxCalls) < estimatedBatches && <div className="note">{t(`Budget cap: ${maxCalls} batches (full build needs ~${estimatedBatches}): progress and graph snapshot update after ${maxCalls} batches.`, `已设调用上限为 ${maxCalls} 批（全量预计 ${estimatedBatches} 批）：任务会在完成 ${maxCalls} 批后保留进度并即时更新图谱。`)}</div>}
       </> : <p className="muted">{t("Publishes structural graph snapshot only (0 model calls).", "仅发布基础结构快照，不调用模型（模型调用为 0）。")}</p>}
       <div className="dialog__foot">
         <Button ghost onClick={close}>{t("Cancel", "取消")}</Button>
